@@ -7,6 +7,10 @@
     <RootNamespace>MasCMS2027</RootNamespace>
     <AssemblyName>MasCMS2027</AssemblyName>
     <AspNetCoreHostingModel>InProcess</AspNetCoreHostingModel>
+
+    <!-- Versionsnummer des Releases (GitHub-Tag v<Version>) -->
+    <Version>1.0.0</Version>
+    <Product>MasCMS 2027</Product>
   </PropertyGroup>
 
   <ItemGroup>
@@ -29,6 +33,9 @@
     <Content Remove="App_Data\**" />
     <None Remove="App_Data\**" />
     <Compile Remove="App_Data\**" />
+
+    <!-- Werkzeug-Manifest der Entwicklung, auf dem Server ohne Nutzen -->
+    <Content Update="dotnet-tools.json" CopyToPublishDirectory="Never" />
 
     <!-- Secrets: nie publizieren -->
     <Content Update="appsettings.Development.json">
