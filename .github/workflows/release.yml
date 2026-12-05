@@ -1,0 +1,98 @@
+# Baut bei jedem veröffentlichten Release das ZIP aus genau diesem Tag und hängt es an.
+#
+# Ablauf: <Version> in MasCMS2027/MasCMS2027.csproj erhöhen, committen, pushen.
+# Dann auf GitHub «Draft a new release» mit Tag v<Version> und veröffentlichen.
+# Steht im Release-Text «PRUEFSUMME», wird dort die SHA256-Prüfsumme eingesetzt,
+# sonst wird sie unten angehängt.
+#
+# Manuell starten («Run workflow») baut nur zur Probe und legt das ZIP als
+# Workflow-Artefakt ab – am Release ändert sich dabei nichts.
+
+name: Release-ZIP
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag zum Probebau (z.B. v1.0.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: windows-latest
+    env:
+      TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.tag }}
+      PROJEKT: MasCMS2027/MasCMS2027.csproj
+      NAME: MasCMS2027
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Version mit Tag vergleichen
+        shell: pwsh
+        run: |
+          $csproj = Get-Content $env:PROJEKT -Raw
+          $version = [regex]::Match($csproj, '<Version>([^<]+)</Version>').Groups[1].Value
+          if (-not $version) { throw "Keine <Version> in $env:PROJEKT." }
+          if ("v$version" -ne $env:TAG) { throw "Tag $env:TAG passt nicht zur Version $version im Projekt. Zuerst <Version> erhöhen, committen, pushen." }
+          "VERSION=$version" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Tests
+        run: dotnet test MasCMS2027.sln -c Release
+
+      - name: Veröffentlichen
+        run: dotnet publish ${{ env.PROJEKT }} -c Release -o publish
+
+      - name: Paket prüfen
+        shell: pwsh
+        run: |
+          $verboten = Get-ChildItem publish -Recurse -Force | Where-Object {
+              $_.FullName -match '\\App_Data(\\|$)' -or
+              $_.Name -match '^appsettings\.(Production|Development)\.json$|\.pubxml$|^users\.json$' }
+          if ($verboten) { throw "Unerwartete Dateien im Paket: $($verboten.FullName -join ', ')" }
+
+      - name: ZIP und Prüfsumme
+        shell: pwsh
+        run: |
+          $zip = "$env:NAME-v$env:VERSION.zip"
+          Compress-Archive -Path publish\* -DestinationPath $zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  $zip" | Set-Content "$zip.sha256" -Encoding ascii
+          "ZIP=$zip"   | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          "HASH=$hash" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+          "SHA256: $hash"
+
+      - name: Probebau als Artefakt ablegen
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: probebau-${{ env.TAG }}
+          path: |
+            ${{ env.ZIP }}
+            ${{ env.ZIP }}.sha256
+
+      - name: An das Release hängen und Prüfsumme eintragen
+        if: github.event_name == 'release'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload $env:TAG $env:ZIP --clobber
+          $body = (gh release view $env:TAG --json body --jq .body) -join "`n"
+          if ($body -match 'PRUEFSUMME') {
+              $body = $body.Replace('PRUEFSUMME', $env:HASH)
+          } elseif ($body -notmatch $env:HASH) {
+              $body = $body.TrimEnd() + "`n`n**SHA256** ``$env:ZIP``: ``$env:HASH``"
+          }
+          $body | Set-Content notes.md -Encoding utf8
+          gh release edit $env:TAG --notes-file notes.md
