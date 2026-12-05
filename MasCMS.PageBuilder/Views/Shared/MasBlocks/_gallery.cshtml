@@ -1,0 +1,36 @@
+@model BlockView
+@*
+    Galerie: Raster mit 2–6 Spalten (Tablet höchstens 3, Mobil höchstens 2).
+    Mit «Grossbild» verweist jedes Bild auf die volle Datei; blocks.js öffnet daraus ein Grossbild zum Blättern.
+    Ohne JavaScript öffnet der Klick einfach das Bild.
+*@
+@{
+    var images = Model.Images("images");
+    var cols = Model.Choice("columns", "3", "2", "3", "4", "5", "6");
+    var ratio = Model.Choice("ratio", "4-3", "square", "4-3", "3-2", "16-9", "original");
+    var gap = Model.Choice("gap", "md", "sm", "md", "lg");
+    var captions = Model.Bool("captions");
+    var lightbox = Model.Bool("lightbox");
+}
+@if (images.Count > 0)
+{
+    <div class="block block-gallery gallery-cols-@cols ratio-@ratio gap-@gap" data-mas-gallery="@(lightbox ? "lightbox" : null)">
+        @foreach (var image in images)
+        {
+            <figure class="gallery-item">
+                @if (lightbox)
+                {
+                    <a href="@image.Media.Url" data-caption="@image.Caption"><img src="@image.Media.Url" alt="@image.Alt" width="@image.Media.Width" height="@image.Media.Height" loading="lazy"></a>
+                }
+                else
+                {
+                    <img src="@image.Media.Url" alt="@image.Alt" width="@image.Media.Width" height="@image.Media.Height" loading="lazy">
+                }
+                @if (captions && image.Caption.Length > 0)
+                {
+                    <figcaption>@image.Caption</figcaption>
+                }
+            </figure>
+        }
+    </div>
+}

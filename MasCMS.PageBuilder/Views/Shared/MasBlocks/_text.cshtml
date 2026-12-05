@@ -1,0 +1,6 @@
+@model BlockView
+@*
+    Das HTML wurde beim Speichern durch den BlockHtmlSanitizer geprüft.
+    Links und Bilder im Text werden hier wie Blockfelder aufgelöst (PathBase), siehe HtmlLinks.
+*@
+<div class="block block-text">@Html.Raw(MasCMS.PageBuilder.Rendering.HtmlLinks.Resolve(Model.Str("html"), Model.Context.ResolveUrl))</div>

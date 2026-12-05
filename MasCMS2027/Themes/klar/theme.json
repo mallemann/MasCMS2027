@@ -1,0 +1,28 @@
+{
+  "id": "klar",
+  "name": "Klar",
+  "description": "Helles Theme mit Serifenüberschriften, viel Luft und einem tannengrünen Akzent.",
+  "variables": {
+    "color-bg": "#f6f3ec",
+    "color-surface": "#fffdf8",
+    "color-text": "#1c1915",
+    "color-muted": "#5e574e",
+    "color-accent": "#1f6a4a",
+    "color-accent-contrast": "#f4fff8",
+    "color-border": "#e4d9c8",
+    "color-header": "#fffdf8",
+    "color-footer": "#241c16",
+    "color-footer-text": "#f6f1e8",
+    "font-body": "Segoe UI, Helvetica Neue, sans-serif",
+    "font-heading": "Georgia, Iowan Old Style, serif",
+    "font-size": "18px",
+    "line-height": "1.65",
+    "heading-style": "normal",
+    "content-width": "72rem",
+    "radius": "14px",
+    "space": "1rem",
+    "nav-tracking": "0em",
+    "nav-transform": "none",
+    "shadow": "soft"
+  }
+}

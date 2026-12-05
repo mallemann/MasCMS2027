@@ -1,0 +1,416 @@
+/*
+ * MasCMS Pagebuilder – Editor. Präfix "mpb-".
+ * Die Arbeitsfläche (.mpb-canvas) trägt das Theme der Website (beschränktes Theme-CSS der App).
+ * Bedienelemente IN der Fläche setzen Schrift und Grösse selbst, damit das Theme sie nicht verändert.
+ */
+
+.mpb-builder {
+  --mpb-ink: #212529;
+  --mpb-muted: #6c757d;
+  --mpb-line: #dee2e6;
+  --mpb-surface: #ffffff;
+  --mpb-paper: #eef1f5;
+  --mpb-accent: #2e86c1;
+  --mpb-accent-dark: #1a3a5c;
+  --mpb-danger: #b02a37;
+  --mpb-ui-font: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mpb-shadow: 0 2px 10px rgba(26, 58, 92, 0.10);
+
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  height: calc(100vh - var(--mpb-offset, 56px));
+  background: var(--mpb-paper);
+  color: var(--mpb-ink);
+}
+
+/* ── Palette ─────────────────────────────────────────────────────────────── */
+.mpb-palette {
+  background: var(--mpb-surface);
+  overflow: auto;
+  padding: 0.9rem;
+  border-right: 1px solid var(--mpb-line);
+}
+.mpb-palette-title {
+  margin: 0 0 0.2rem; font-size: 0.72rem; font-weight: 700;
+  letter-spacing: 0.09em; text-transform: uppercase; color: var(--mpb-muted);
+}
+.mpb-palette-cat { margin: 0.9rem 0 0.35rem; font-size: 0.75rem; font-weight: 600; color: var(--mpb-muted); }
+.mpb-hint { color: var(--mpb-muted); font-size: 0.8rem; margin-bottom: 0.6rem; }
+.mpb-palette-item {
+  width: 100%; display: flex; gap: 0.6rem; align-items: center; text-align: left;
+  background: var(--mpb-surface); border: 1px solid var(--mpb-line); border-radius: 8px;
+  padding: 0.4rem 0.5rem; margin-bottom: 0.35rem; cursor: grab; touch-action: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.mpb-palette-item:hover { border-color: var(--mpb-accent); box-shadow: var(--mpb-shadow); }
+.mpb-palette-item strong { display: block; font-size: 0.85rem; }
+.mpb-palette-item small { display: block; color: var(--mpb-muted); font-size: 0.72rem; line-height: 1.25; }
+.mpb-palette-icon {
+  width: 2rem; height: 2rem; flex: none; display: grid; place-items: center;
+  background: var(--mpb-accent-dark); color: #fff; border-radius: 7px; font-size: 1rem;
+}
+
+/* ── Bühne ───────────────────────────────────────────────────────────────── */
+.mpb-stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.mpb-stage-bar {
+  display: flex; gap: 0.7rem; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  padding: 0.6rem 0.9rem; background: var(--mpb-surface); border-bottom: 1px solid var(--mpb-line);
+}
+.mpb-stage-title { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; min-width: 0; }
+.mpb-stage-title h1 { font-size: 1.1rem; font-weight: 700; margin: 0; }
+.mpb-back { color: var(--mpb-muted); text-decoration: none; font-size: 0.82rem; }
+.mpb-back:hover { color: var(--mpb-accent); }
+.mpb-stage-actions { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
+.mpb-status { min-height: 1.4rem; margin: 0.35rem 0.9rem 0; color: var(--mpb-muted); font-size: 0.82rem; }
+.mpb-status.is-ok { color: #198754; }
+.mpb-status.is-error { color: var(--mpb-danger); font-weight: 600; }
+.mpb-status.is-dirty { color: #b26a00; }
+
+.mpb-stage-frame {
+  flex: 1; overflow: auto; padding: 1rem 1.2rem 3rem; display: flex; justify-content: center; align-items: flex-start;
+  background-image: radial-gradient(#cfd8e3 0.7px, transparent 0.7px);
+  background-size: 14px 14px;
+}
+.mpb-canvas, .mpb-preview { width: min(1100px, 100%); border: 0; }
+.mpb-preview { height: calc(100% - 0.5rem); min-height: 70vh; background: #fff; border-radius: 10px; box-shadow: var(--mpb-shadow); }
+.mpb-stage-frame[data-device="tablet"] .mpb-canvas,
+.mpb-stage-frame[data-device="tablet"] .mpb-preview { width: 768px; max-width: 100%; }
+.mpb-stage-frame[data-device="mobile"] .mpb-canvas,
+.mpb-stage-frame[data-device="mobile"] .mpb-preview { width: 390px; max-width: 100%; }
+
+/* Die Fläche selbst: Hintergrund, Schrift usw. kommen aus dem beschränkten Theme-CSS. */
+.mpb-canvas {
+  min-height: 60vh;
+  padding: 3.2rem 2rem 2.5rem;
+  border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(26, 58, 92, 0.12);
+  position: relative;
+}
+.mpb-canvas.is-neutral { background: #fff; font-family: var(--mpb-ui-font); }
+.mpb-stage-frame[data-device="mobile"] .mpb-canvas { padding-left: 1rem; padding-right: 1rem; }
+
+/* ── Blöcke in der Fläche ────────────────────────────────────────────────── */
+.mpb-canvas .mpb-block {
+  position: relative;
+  border-radius: 6px;
+  outline: 1px dashed transparent;
+  outline-offset: 4px;
+  transition: outline-color .12s;
+}
+.mpb-canvas .mpb-block:hover:not(:has(.mpb-block:hover)) { outline-color: rgba(46, 134, 193, 0.55); }
+.mpb-canvas .mpb-block.is-editing,
+.mpb-canvas .mpb-block.is-editing:hover { outline: 2px solid var(--mpb-accent); outline-offset: 6px; }
+.mpb-canvas .mpb-block.is-container > .block { margin-top: 0.4rem; }
+
+/* Werkzeuge beim Überfahren (rechts oben am Block) */
+.mpb-canvas .mpb-tools {
+  position: absolute; top: -14px; right: 0; z-index: 20;
+  display: flex; align-items: center; gap: 1px;
+  background: var(--mpb-accent-dark); color: #fff; border-radius: 6px; padding: 2px;
+  font: 500 12px/1 var(--mpb-ui-font); letter-spacing: normal; text-transform: none;
+  opacity: 0; pointer-events: none; transition: opacity .12s;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .18);
+}
+.mpb-canvas .mpb-block:hover:not(:has(.mpb-block:hover)) > .mpb-tools,
+.mpb-canvas .mpb-block:focus-within:not(:has(.mpb-block:focus-within)) > .mpb-tools { opacity: 1; pointer-events: auto; }
+@media (hover: none) {
+  .mpb-canvas .mpb-tools { opacity: 1; pointer-events: auto; }
+}
+.mpb-canvas .mpb-tools-label { display: inline-flex; gap: 5px; align-items: center; padding: 0 6px; opacity: .85; white-space: nowrap; }
+.mpb-canvas .mpb-tools button {
+  background: transparent; border: 0; color: #fff; cursor: pointer; font: inherit;
+  padding: 4px 6px; border-radius: 4px; line-height: 1;
+}
+.mpb-canvas .mpb-tools button:hover { background: rgba(255, 255, 255, .18); }
+.mpb-canvas .mpb-tools button.is-danger:hover { background: var(--mpb-danger); }
+.mpb-canvas .mpb-grip { cursor: grab !important; touch-action: none; }
+
+/* Leiste über dem offenen Block */
+.mpb-canvas .mpb-edit-bar {
+  position: absolute; bottom: calc(100% + 10px); left: -6px; z-index: 30;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+  width: max-content; max-width: min(760px, 92vw);
+  background: #fff; color: var(--mpb-ink); border: 1px solid var(--mpb-line); border-radius: 8px;
+  padding: 6px 8px; box-shadow: 0 6px 20px rgba(26, 58, 92, .18);
+  font: 400 13px/1.3 var(--mpb-ui-font); letter-spacing: normal; text-transform: none; text-align: left;
+}
+.mpb-canvas .mpb-edit-title { display: inline-flex; gap: 6px; align-items: center; font-weight: 700; color: var(--mpb-accent-dark); margin-right: 4px; }
+.mpb-canvas .mpb-bar-field { display: inline-flex; align-items: center; gap: 5px; margin: 0; font: inherit; color: var(--mpb-muted); }
+.mpb-canvas .mpb-bar-field select,
+.mpb-canvas .mpb-bar-field input,
+.mpb-canvas .mpb-inline-field input,
+.mpb-canvas .mpb-inline-field textarea {
+  font: 400 13px/1.3 var(--mpb-ui-font); color: var(--mpb-ink); background: #fff;
+  border: 1px solid #ced4da; border-radius: 5px; padding: 3px 6px; max-width: 220px;
+}
+.mpb-canvas .mpb-bar-field input.is-wide { width: 200px; }
+.mpb-canvas .mpb-bar-field input.is-short { width: 70px; }
+.mpb-canvas .mpb-bar-field input[type="color"] { width: 40px; height: 26px; padding: 1px; }
+.mpb-canvas .mpb-bar-check { display: inline-flex; align-items: center; gap: 5px; margin: 0; font: inherit; color: var(--mpb-ink); cursor: pointer; }
+.mpb-canvas .mpb-done {
+  margin-left: auto; background: var(--mpb-accent); color: #fff; border: 0; border-radius: 5px;
+  padding: 4px 10px; font: 600 13px/1.3 var(--mpb-ui-font); cursor: pointer;
+}
+.mpb-canvas .mpb-done:hover { background: #2574a9; }
+
+/* Felder direkt im Block (Alternativtext, Formular für eigene Blocktypen) */
+.mpb-canvas .mpb-inline-field {
+  display: flex; flex-direction: column; gap: 3px; margin: 0.6rem 0 0;
+  font: 600 12px/1.3 var(--mpb-ui-font); color: var(--mpb-muted); letter-spacing: normal; text-transform: none;
+}
+.mpb-canvas .mpb-inline-field input, .mpb-canvas .mpb-inline-field textarea { max-width: 100%; width: 100%; }
+.mpb-canvas .mpb-extra { background: rgba(46, 134, 193, .06); border-radius: 6px; padding: 0.2rem 0.6rem 0.6rem; margin-top: 0.4rem; }
+
+/* Direkt bearbeitbare Stellen */
+.mpb-canvas [contenteditable="true"] { outline: none; cursor: text; min-width: 1ch; }
+.mpb-canvas [contenteditable="true"]:focus { box-shadow: 0 0 0 2px rgba(46, 134, 193, .25); border-radius: 3px; }
+.mpb-canvas [contenteditable="true"][data-placeholder]:empty::before { content: attr(data-placeholder); opacity: .45; pointer-events: none; }
+.mpb-canvas .block-button [contenteditable="true"] { cursor: text; }
+
+/* Platzhalter für Blöcke ohne sichtbaren Inhalt */
+.mpb-canvas .mpb-placeholder {
+  display: flex; align-items: center; gap: 8px; padding: 1rem; margin: 0.4rem 0;
+  border: 1px dashed rgba(127, 127, 127, .45); border-radius: 8px; opacity: .75;
+  font: 400 14px/1.4 var(--mpb-ui-font); letter-spacing: normal; text-transform: none;
+}
+.mpb-canvas .mpb-spacer-visible { background: repeating-linear-gradient(90deg, rgba(127,127,127,.25) 0 6px, transparent 6px 12px) center / 100% 1px no-repeat; }
+.mpb-canvas .mpb-raw-preview {
+  border: 1px dashed rgba(127, 127, 127, .45); border-radius: 8px; padding: 0.6rem 0.8rem; margin: 0.4rem 0;
+  font: 400 12px/1.4 var(--mpb-ui-font);
+}
+.mpb-canvas .mpb-raw-preview span { display: block; font-weight: 700; margin-bottom: 4px; opacity: .7; }
+.mpb-canvas .mpb-raw-preview code { white-space: pre-wrap; opacity: .75; }
+.mpb-canvas .mpb-code {
+  width: 100%; min-height: 10rem; font: 13px/1.45 Consolas, "Cascadia Mono", monospace; color: #212529;
+  background: #fff; border: 1px solid #ced4da; border-radius: 6px; padding: 8px;
+}
+.mpb-canvas .mpb-menu-preview .nav-list,
+.mpb-canvas .nav-horizontal > .nav-list { display: flex !important; }
+/* Platzhalter bleibt an seinem Platz, auch wenn das schmale Fenster die Mobil-Regeln (Menüfläche) auslöst */
+.mpb-canvas .mpb-menu-preview.nav-horizontal > .nav-list { position: static; padding: 0; box-shadow: none; border: 0; background: none; max-height: none; }
+.mpb-canvas .mpb-menu-preview a { opacity: .8; }
+
+/* Tabelle im Bearbeiten-Modus */
+.mpb-canvas .mpb-table-edit { overflow: visible; }
+.mpb-canvas .mpb-table-edit caption:empty { min-height: 1.4em; }
+.mpb-canvas .block-table td.mpb-tctl,
+.mpb-canvas .block-table tr.mpb-tctl-row td {
+  border: 0; padding: 0 2px; background: transparent; white-space: nowrap; text-align: center;
+}
+.mpb-canvas .block-table td.mpb-tctl-left,
+.mpb-canvas .block-table tr.mpb-tctl-row td:first-child { width: 1px; padding-right: 6px; }
+.mpb-canvas .block-table tr.mpb-tctl-row td { height: 26px; }
+/* Bootstrap setzt die Tabellenbeschriftung nach unten und grau: wie auf der Website oben zeigen */
+.mpb-canvas .block-table caption { caption-side: top; color: inherit; padding: 0 0 0.4rem; }
+.mpb-canvas .mpb-tctl-group { display: inline-flex; gap: 2px; opacity: .35; transition: opacity .12s; }
+.mpb-canvas .mpb-table-edit tr:hover .mpb-tctl-left .mpb-tctl-group,
+.mpb-canvas .mpb-tctl-row td:hover .mpb-tctl-group { opacity: 1; }
+.mpb-canvas .mpb-tctl button {
+  width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 1px solid var(--mpb-line);
+  background: #fff; color: var(--mpb-accent-dark); font: 700 13px/18px var(--mpb-ui-font); cursor: pointer;
+}
+.mpb-canvas .mpb-tctl button[data-table$="-del"]:hover { background: var(--mpb-danger); border-color: var(--mpb-danger); color: #fff; }
+.mpb-canvas .mpb-tctl button[data-table$="-add"]:hover { background: var(--mpb-accent); border-color: var(--mpb-accent); color: #fff; }
+.mpb-canvas .mpb-table-edit th[contenteditable], .mpb-canvas .mpb-table-edit td[contenteditable] { min-width: 4rem; }
+
+/* Tabs und Akkordeon im Editor: alle Abschnitte bearbeitbar */
+.mpb-canvas .mpb-tabs .tab-labels { align-items: center; }
+.mpb-canvas .mpb-tab-label { padding: 0.55rem 0.9rem; cursor: pointer; color: var(--color-muted, #6c757d); display: inline-flex; align-items: center; gap: 4px; }
+.mpb-canvas .mpb-tab-label.is-active { color: var(--color-text, #212529); box-shadow: inset 0 -2px 0 var(--color-accent, #2e86c1); }
+.mpb-canvas .mpb-tab-panel {
+  background: var(--color-surface, #fff); padding: 1rem 1rem 0.4rem;
+  border: 1px solid var(--color-border, #dee2e6); border-top: 0; border-radius: 0 0 var(--radius, 8px) var(--radius, 8px);
+}
+.mpb-canvas .mpb-acc-summary { font-weight: 650; padding: 0.7rem 0; display: flex; align-items: center; gap: 6px; }
+.mpb-canvas .mpb-section-del {
+  border: 0; background: transparent; color: inherit; opacity: .45; cursor: pointer; padding: 0 4px;
+  font: 700 14px/1 var(--mpb-ui-font);
+}
+.mpb-canvas .mpb-section-del:hover { opacity: 1; color: var(--mpb-danger); }
+.mpb-canvas .mpb-section-add {
+  border: 1px dashed var(--mpb-accent); background: transparent; color: var(--mpb-accent); border-radius: 5px;
+  padding: 3px 10px; margin: 4px 0 4px 6px; cursor: pointer; font: 600 12px/1.3 var(--mpb-ui-font);
+}
+
+/* ── Slots, Lücken und «+» ───────────────────────────────────────────────── */
+.mpb-canvas .mpb-slot { min-height: 2rem; }
+.mpb-canvas .mpb-slot-empty {
+  margin: 0; padding: 0.8rem; text-align: center; border: 1px dashed rgba(127, 127, 127, .45); border-radius: 8px;
+  font: 400 13px/1.4 var(--mpb-ui-font); opacity: .7; letter-spacing: normal; text-transform: none;
+}
+.mpb-canvas .mpb-drop-gap { position: relative; height: 14px; }
+.mpb-canvas .mpb-drop-gap.is-hot::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 5px; height: 4px; border-radius: 99px; background: var(--mpb-accent);
+}
+.mpb-canvas .mpb-insert {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 15;
+  width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 0;
+  background: var(--mpb-accent); color: #fff; font: 700 16px/22px var(--mpb-ui-font); text-align: center;
+  cursor: pointer; opacity: 0; transition: opacity .12s, transform .12s; box-shadow: 0 2px 6px rgba(0, 0, 0, .2);
+}
+.mpb-canvas .mpb-drop-gap:hover .mpb-insert,
+.mpb-canvas .mpb-insert:focus-visible { opacity: 1; }
+.mpb-canvas .mpb-drop-gap:hover::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 6px; border-top: 1px dashed rgba(46, 134, 193, .6);
+}
+.mpb-canvas .mpb-slot.is-empty .mpb-insert { opacity: 1; }
+body.mpb-is-dragging .mpb-canvas .mpb-insert { display: none; }
+
+/* Summernote in der Fläche vom Theme abschirmen */
+.mpb-canvas .note-editor { font-family: inherit; }
+.mpb-canvas .note-editor .note-toolbar { font: 400 14px/1.5 var(--mpb-ui-font); letter-spacing: normal; text-transform: none; }
+.mpb-canvas .note-editor .btn {
+  display: inline-block; padding: .25rem .5rem; font: 400 .875rem/1.5 var(--mpb-ui-font); border-radius: .25rem;
+  letter-spacing: normal; text-transform: none; color: #212529; background: #f8f9fa; border: 1px solid #dee2e6;
+}
+.mpb-canvas .note-editor .dropdown-menu a { color: #212529; text-decoration: none; }
+.mpb-canvas .note-editor .note-editable { background: var(--color-surface, #fff); color: var(--color-text, inherit); }
+
+/* ── Row: Breiten ─────────────────────────────────────────────────────────── */
+.mpb-canvas .mpb-column { position: relative; min-width: 0; }
+.mpb-canvas .mpb-row-edit > .mpb-column { outline: 1px dashed rgba(46, 134, 193, .35); outline-offset: 2px; border-radius: 4px; }
+.mpb-canvas .mpb-col-width {
+  display: block; text-align: center; margin: 0 0 2px;
+  font: 600 11px/1.4 var(--mpb-ui-font); color: var(--mpb-accent); letter-spacing: normal; text-transform: none;
+}
+.mpb-canvas .mpb-col-resize {
+  position: absolute; top: 0; bottom: 0; right: -9px; width: 10px; z-index: 12;
+  cursor: col-resize; touch-action: none; border-radius: 99px;
+}
+.mpb-canvas .gap-sm > .mpb-column > .mpb-col-resize { right: calc(var(--space, 1rem) * -0.3 - 5px); }
+.mpb-canvas .gap-md > .mpb-column > .mpb-col-resize { right: calc(var(--space, 1rem) * -0.5 - 5px); }
+.mpb-canvas .gap-lg > .mpb-column > .mpb-col-resize { right: calc(var(--space, 1rem) * -1 - 5px); }
+.mpb-canvas .mpb-col-resize::after {
+  content: ""; position: absolute; left: 3px; width: 4px; top: 10%; bottom: 10%;
+  border-radius: 99px; background: var(--mpb-accent); opacity: .35; transition: opacity .12s;
+}
+.mpb-canvas .mpb-col-resize:hover::after, .mpb-canvas .mpb-col-resize.is-active::after { opacity: 1; }
+body.mpb-is-resizing { cursor: col-resize; user-select: none; }
+.mpb-canvas .mpb-widths select { max-width: 150px; }
+.mpb-canvas .mpb-bar-field input.is-pct { width: 52px; padding: 3px 4px; }
+.mpb-canvas .mpb-pct { color: var(--mpb-muted); }
+
+/* ── HTML-Block ──────────────────────────────────────────────────────────── */
+.mpb-canvas .mpb-code-box { border: 1px solid #ced4da; border-radius: 6px; overflow: hidden; background: #fff; }
+.mpb-canvas .mpb-code-tabs {
+  display: flex; align-items: center; gap: 2px; padding: 4px 6px 0; background: #f1f3f5; border-bottom: 1px solid #ced4da;
+  font: 400 12px/1.3 var(--mpb-ui-font); letter-spacing: normal; text-transform: none;
+}
+.mpb-canvas .mpb-code-tabs button {
+  border: 1px solid transparent; border-bottom: 0; background: transparent; color: #495057; cursor: pointer;
+  padding: 5px 12px; border-radius: 5px 5px 0 0; font: 600 12px/1.3 var(--mpb-ui-font); margin-bottom: -1px;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.mpb-canvas .mpb-code-tabs button.is-active { background: #fff; border-color: #ced4da; color: var(--mpb-accent-dark); }
+.mpb-canvas .mpb-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--mpb-accent); display: inline-block; }
+.mpb-canvas .mpb-code-hint { margin-left: auto; color: var(--mpb-muted); padding: 0 4px 4px; }
+.mpb-canvas .mpb-code-box .mpb-code { border: 0; border-radius: 0; display: block; resize: vertical; tab-size: 2; }
+.mpb-canvas .mpb-raw-live { margin-top: 0.6rem; }
+.mpb-canvas .mpb-raw-live:empty { display: none; }
+
+/* ── Galerie und Slider ──────────────────────────────────────────────────── */
+.mpb-canvas .mpb-img-item, .mpb-canvas .mpb-img-thumb { position: relative; cursor: pointer; }
+.mpb-canvas .mpb-img-item[aria-current="true"] img,
+.mpb-canvas .mpb-img-thumb[aria-current="true"] { outline: 3px solid var(--mpb-accent); outline-offset: 2px; }
+.mpb-canvas .mpb-img-item.is-dragged, .mpb-canvas .mpb-img-thumb.is-dragged { opacity: .4; }
+.mpb-canvas .mpb-img-item.is-drop-target, .mpb-canvas .mpb-img-thumb.is-drop-target { box-shadow: -4px 0 0 var(--mpb-accent); }
+.mpb-canvas .mpb-gallery-edit .gallery-item a:hover img { transform: none; }
+.mpb-canvas .mpb-img-del {
+  position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 0;
+  background: rgba(0, 0, 0, .6); color: #fff; font: 700 14px/22px var(--mpb-ui-font); cursor: pointer; opacity: 0; transition: opacity .12s;
+}
+.mpb-canvas .mpb-img-item:hover .mpb-img-del, .mpb-canvas .mpb-img-thumb:hover .mpb-img-del,
+.mpb-canvas [aria-current="true"] > .mpb-img-del { opacity: 1; }
+.mpb-canvas .mpb-img-del:hover { background: var(--mpb-danger); }
+.mpb-canvas .mpb-img-add {
+  min-height: 4.5rem; border: 2px dashed var(--mpb-accent); border-radius: var(--radius, 8px); background: rgba(46, 134, 193, .06);
+  color: var(--mpb-accent); font: 600 13px/1.3 var(--mpb-ui-font); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;
+  align-self: stretch;
+}
+.mpb-canvas .mpb-img-add:hover { background: rgba(46, 134, 193, .14); }
+.mpb-canvas .mpb-img-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.6rem; }
+.mpb-canvas .mpb-img-thumb { width: 84px; height: 60px; border-radius: 5px; overflow: hidden; flex: none; background: rgba(127, 127, 127, .15); }
+.mpb-canvas .mpb-img-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mpb-canvas .mpb-img-strip .mpb-img-add { width: 84px; min-height: 60px; height: 60px; }
+.mpb-canvas .mpb-img-missing {
+  display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 60px; height: 100%;
+  font: 400 12px/1.3 var(--mpb-ui-font); opacity: .7; background: rgba(127, 127, 127, .12); border-radius: 5px;
+}
+.mpb-canvas .mpb-img-fields {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.8rem; margin-top: 0.5rem;
+  background: rgba(46, 134, 193, .06); border-radius: 6px; padding: 0.4rem 0.7rem 0.7rem;
+}
+.mpb-canvas .mpb-img-fields-title { grid-column: 1 / -1; font: 600 12px/1.4 var(--mpb-ui-font); color: var(--mpb-muted); padding-top: 0.2rem; }
+.mpb-canvas .mpb-img-empty, .mpb-canvas .mpb-note { font: 400 13px/1.4 var(--mpb-ui-font); opacity: .75; margin: 0.4rem 0 0; letter-spacing: normal; text-transform: none; }
+.mpb-canvas .mpb-slider-track { overflow: hidden; }
+
+/* Website-Umbrüche nach Breite der Fläche statt des Fensters (Tablet- und Mobilansicht im Editor) */
+.mpb-canvas { container-type: inline-size; }
+@container (max-width: 860px) {
+  .mpb-canvas .stack-tablet { grid-template-columns: 1fr; }
+  .mpb-canvas .stack-tablet > .mpb-column > .mpb-col-resize { display: none; }
+  .mpb-canvas .gallery-cols-4, .mpb-canvas .gallery-cols-5, .mpb-canvas .gallery-cols-6 { --gallery-cols: 3; }
+}
+@container (max-width: 560px) {
+  .mpb-canvas .stack-mobile { grid-template-columns: 1fr; }
+  .mpb-canvas .stack-mobile > .mpb-column > .mpb-col-resize { display: none; }
+  .mpb-canvas .gallery-cols-3, .mpb-canvas .gallery-cols-4, .mpb-canvas .gallery-cols-5, .mpb-canvas .gallery-cols-6 { --gallery-cols: 2; }
+  .mpb-canvas .mpb-img-fields { grid-template-columns: 1fr; }
+}
+
+/* ── Einfüge-Auswahl (liegt ausserhalb der Fläche) ───────────────────────── */
+.mpb-popover {
+  position: fixed; z-index: 3000; width: 330px; max-height: 70vh; overflow: auto;
+  background: #fff; border: 1px solid #dee2e6; border-radius: 10px; padding: 8px 10px 10px;
+  box-shadow: 0 10px 32px rgba(26, 58, 92, .22); font: 400 13px/1.3 "Segoe UI", system-ui, sans-serif; color: #212529;
+}
+.mpb-popover-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: #1a3a5c; margin-bottom: 2px; }
+.mpb-popover-head button { border: 0; background: transparent; font-size: 18px; line-height: 1; cursor: pointer; color: #6c757d; }
+.mpb-popover-cat { margin: 8px 0 4px; font-size: 11px; font-weight: 700; color: #6c757d; text-transform: uppercase; letter-spacing: .06em; }
+.mpb-popover-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.mpb-popover-grid button {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px;
+  border: 1px solid #e9ecef; border-radius: 7px; background: #fff; cursor: pointer; font: inherit; color: inherit;
+}
+.mpb-popover-grid button i { font-size: 18px; color: #1a3a5c; }
+.mpb-popover-grid button:hover, .mpb-popover-grid button:focus-visible { border-color: #2e86c1; background: #f0f6fc; outline: none; }
+
+/* Medienauswahl */
+.mpb-popover.is-wide { width: 440px; max-width: calc(100vw - 16px); }
+.mpb-pick-hint, .mpb-pick-empty { margin: 4px 0 8px; color: #6c757d; }
+.mpb-pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; max-height: 46vh; overflow: auto; padding: 2px; }
+.mpb-pick-grid button {
+  position: relative; display: flex; flex-direction: column; gap: 3px; padding: 3px; border: 2px solid #e9ecef; border-radius: 7px;
+  background: #fff; cursor: pointer; font: inherit; color: inherit; text-align: left;
+}
+.mpb-pick-grid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; display: block; }
+.mpb-pick-grid span { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mpb-pick-grid button:hover { border-color: #9cc3e0; }
+.mpb-pick-grid button[aria-pressed="true"] { border-color: #2e86c1; background: #f0f6fc; }
+.mpb-pick-grid button[aria-pressed="true"]::after {
+  content: "✓"; position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; border-radius: 50%;
+  background: #2e86c1; color: #fff; font: 700 12px/20px "Segoe UI", system-ui, sans-serif; text-align: center;
+}
+.mpb-pick-foot { display: flex; justify-content: flex-end; margin-top: 8px; }
+.mpb-pick-add { border: 0; border-radius: 6px; background: #2e86c1; color: #fff; padding: 6px 14px; font: 600 13px/1.3 "Segoe UI", system-ui, sans-serif; cursor: pointer; }
+.mpb-pick-add:disabled { background: #adb5bd; cursor: default; }
+
+/* ── Fassungen und Ziehen ────────────────────────────────────────────────── */
+.mpb-versions { margin: 0.4rem 0.9rem 0.8rem; font-size: 0.85rem; }
+.mpb-versions ul { list-style: none; padding: 0; margin: 0.4rem 0 0; max-height: 10rem; overflow: auto; }
+.mpb-versions form { margin: 0; }
+.mpb-drag-ghost {
+  position: fixed; z-index: 2000; background: #1a3a5c; color: #fff;
+  padding: 0.3rem 0.6rem; border-radius: 6px; pointer-events: none; font: 400 0.85rem/1.3 "Segoe UI", system-ui, sans-serif;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+}
+body.mpb-is-dragging { user-select: none; cursor: grabbing; }
+
+@media (max-width: 1100px) {
+  .mpb-builder { grid-template-columns: 200px minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .mpb-builder { grid-template-columns: 1fr; height: auto; }
+  .mpb-palette { border: 0; border-bottom: 1px solid var(--mpb-line); }
+  .mpb-canvas { padding: 3rem 1rem 2rem; }
+}

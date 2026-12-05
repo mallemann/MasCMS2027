@@ -1,0 +1,19 @@
+@page
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@{
+    ViewData["Title"] = "Kein Zugriff";
+    Layout = "_AuthLayout";
+    Response.StatusCode = 403;
+}
+<div class="text-center">
+    <i class="bi bi-shield-lock fs-1 text-muted"></i>
+    <h5 class="fw-bold mt-2">Kein Zugriff</h5>
+    <p class="text-muted small">Ihr Konto (@User.Identity?.Name) hat für diese Seite keine Berechtigung.</p>
+    <div class="d-flex gap-2 justify-content-center">
+        <a class="btn btn-outline-secondary btn-sm" href="~/">Zur Website</a>
+        <form method="post" action="~/Account/Logout" class="m-0">
+            @Html.AntiForgeryToken()
+            <button class="btn btn-cms btn-sm" type="submit">Mit anderem Konto anmelden</button>
+        </form>
+    </div>
+</div>

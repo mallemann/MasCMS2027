@@ -1,0 +1,99 @@
+@page
+@model MasCMS2027.Pages.Admin.BenutzerModel
+@{
+    ViewData["Title"] = "Benutzer";
+    ViewData["Section"] = "users";
+    var isEdit = Model.Editing != null;
+}
+<div class="adm-page-head">
+    <div>
+        <h1>Benutzer</h1>
+        <p class="text-muted mb-0">Rollen steuern, welche Seiten jemand nach der Anmeldung sieht. Administratoren verwalten die Website.</p>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-xl-7">
+        <div class="card adm-card">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light"><tr><th>Benutzer</th><th>Rollen</th><th>Letzte Anmeldung</th><th class="text-end"></th></tr></thead>
+                    <tbody>
+                    @foreach (var u in Model.Items)
+                    {
+                        var locked = u.LockoutEnd.HasValue && u.LockoutEnd > DateTime.UtcNow;
+                        <tr class="@(u.IsActive ? "" : "text-muted")">
+                            <td>
+                                <span class="fw-semibold">@u.UserName</span>
+                                @if (!u.IsActive) { <span class="badge text-bg-secondary ms-1">inaktiv</span> }
+                                @if (locked) { <span class="badge text-bg-warning ms-1">gesperrt</span> }
+                                <div class="small text-muted">@u.Email</div>
+                            </td>
+                            <td>
+                                @foreach (var r in u.Roles)
+                                {
+                                    <span class="badge @(r == CmsRoles.Administrator ? "text-bg-primary" : "text-bg-light border") me-1">@r</span>
+                                }
+                            </td>
+                            <td class="small text-muted">@(u.LastLoginAt?.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "–")</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-outline-secondary" href="?edit=@Uri.EscapeDataString(u.UserName)" title="Bearbeiten"><i class="bi bi-pencil"></i></a>
+                                @if (!u.UserName.Equals(User.Identity?.Name, StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <form method="post" asp-page-handler="Delete" asp-route-name="@u.UserName" class="d-inline" onsubmit="return confirm('Benutzer «@u.UserName» löschen?');">
+                                        <button class="btn btn-sm btn-outline-danger" title="Löschen"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <form method="post" asp-page-handler="Save" asp-route-edit="@Model.Edit" class="card adm-card">
+            <div class="card-header bg-white fw-semibold">
+                @(isEdit ? $"Benutzer «{Model.Editing!.UserName}» bearbeiten" : "Neuer Benutzer")
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label asp-for="UserName" class="form-label small fw-semibold">Benutzername</label>
+                    <input asp-for="UserName" class="form-control" readonly="@isEdit" required maxlength="60" autocomplete="off" />
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label small fw-semibold">E-Mail (optional)</label>
+                    <input asp-for="Email" type="email" class="form-control" autocomplete="off" />
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label small fw-semibold">@(isEdit ? "Neues Passwort (leer = unverändert)" : "Passwort")</label>
+                    <input asp-for="Password" type="password" class="form-control" autocomplete="new-password" minlength="@UserService.MinPasswordLength" required="@(!isEdit)" />
+                    <div class="form-text">Mindestens @UserService.MinPasswordLength Zeichen.</div>
+                </div>
+                <div class="mb-3">
+                    <div class="form-label small fw-semibold">Rollen</div>
+                    @foreach (var r in Model.AllRoles)
+                    {
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="Roles" value="@r" id="role-@r" checked="@Model.Roles.Contains(r)" />
+                            <label class="form-check-label" for="role-@r">@r</label>
+                        </div>
+                    }
+                </div>
+                @if (isEdit)
+                {
+                    <div class="form-check mb-3">
+                        <input asp-for="IsActive" class="form-check-input" type="checkbox" />
+                        <label asp-for="IsActive" class="form-check-label">Konto aktiv</label>
+                    </div>
+                }
+                <button class="btn btn-cms" type="submit"><i class="bi bi-check-lg me-1"></i>@(isEdit ? "Speichern" : "Anlegen")</button>
+                @if (isEdit)
+                {
+                    <a class="btn btn-link" href="~/Admin/Benutzer">Abbrechen</a>
+                }
+            </div>
+        </form>
+    </div>
+</div>

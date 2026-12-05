@@ -1,0 +1,43 @@
+@model BlockView
+@{
+    var rows = Model.Table("rows");
+    var caption = Model.Str("caption");
+    var hasHeader = Model.Bool("hasHeader") && rows.Count > 0;
+    var body = hasHeader ? rows.Skip(1).ToList() : rows;
+}
+@if (rows.Count > 0)
+{
+    <div class="block block-table">
+        <table>
+            @if (caption.Length > 0)
+            {
+                <caption>@caption</caption>
+            }
+            @if (hasHeader)
+            {
+                <thead>
+                    <tr>
+                        @foreach (var cell in rows[0])
+                        {
+                            <th scope="col">@cell</th>
+                        }
+                    </tr>
+                </thead>
+            }
+            @if (body.Count > 0)
+            {
+                <tbody>
+                    @foreach (var row in body)
+                    {
+                        <tr>
+                            @foreach (var cell in row)
+                            {
+                                <td>@cell</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            }
+        </table>
+    </div>
+}

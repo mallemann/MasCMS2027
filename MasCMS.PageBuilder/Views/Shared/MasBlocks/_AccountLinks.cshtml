@@ -1,0 +1,38 @@
+@model AccountState
+@* Anmelden bzw. Zur Verwaltung / Abmelden. Abmelden ist ein POST mit Antiforgery-Token.
+   In der Vorschau des Editors nur als Attrappe: sonst öffnete sich Login oder Verwaltung im Vorschaufenster. *@
+@if (Model.IsPreview)
+{
+    <nav class="account-nav" aria-label="Konto (Vorschau)">
+        @if (!Model.IsAuthenticated)
+        {
+            <span class="account-link is-inactive" title="In der Vorschau ohne Funktion">Anmelden</span>
+        }
+        else
+        {
+            if (Model.CanManage)
+            {
+                <span class="account-link is-inactive" title="In der Vorschau ohne Funktion">Zur Verwaltung</span>
+            }
+            <span class="account-link account-logout is-inactive" title="In der Vorschau ohne Funktion">Abmelden</span>
+        }
+    </nav>
+    return;
+}
+<nav class="account-nav" aria-label="Konto">
+    @if (!Model.IsAuthenticated)
+    {
+        <a class="account-link" href="@Model.LoginUrl">Anmelden</a>
+    }
+    else
+    {
+        if (Model.CanManage)
+        {
+            <a class="account-link" href="@Model.AdminUrl">Zur Verwaltung</a>
+        }
+        <form method="post" action="@Model.LogoutUrl">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="account-link account-logout" title="Angemeldet als @Model.UserName">Abmelden</button>
+        </form>
+    }
+</nav>

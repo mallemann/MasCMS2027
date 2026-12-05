@@ -1,0 +1,102 @@
+@model EditorModel
+@*
+    Der Pagebuilder: Blockpalette links, Arbeitsfläche im Look der Website rechts.
+    Bearbeitet wird direkt im Block (Stift oder Doppelklick); Nebeneinstellungen stehen
+    in einer Leiste über dem offenen Block.
+    Voraussetzung in der Seite drumherum: Bootstrap 5 (CSS + JS) und Bootstrap Icons.
+    jQuery und Summernote (Text-Block) lädt dieses Partial selbst.
+*@
+@{
+    var grouped = Model.Types.GroupBy(t => t.Category).ToList();
+}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.20/summernote-bs5.min.css" />
+@foreach (var href in Model.CanvasStylesheets)
+{
+    <link rel="stylesheet" href="@href" />
+}
+<link rel="stylesheet" href="~/_content/MasCMS.PageBuilder/editor.css" asp-append-version="true" />
+
+<div class="mpb-builder">
+    <aside class="mpb-palette" aria-label="Blöcke">
+        <p class="mpb-palette-title">Blöcke</p>
+        <p class="mpb-hint">In die Fläche ziehen oder anklicken. Bearbeiten mit <i class="bi bi-pencil"></i> oder Doppelklick.</p>
+        @foreach (var group in grouped)
+        {
+            <p class="mpb-palette-cat">@group.Key</p>
+            @foreach (var type in group)
+            {
+                <button type="button" class="mpb-palette-item" data-drag="new" data-type="@type.Id" title="@type.Description">
+                    <span class="mpb-palette-icon"><i class="bi bi-@type.Icon"></i></span>
+                    <span>
+                        <strong>@type.Label</strong>
+                        <small>@type.Description</small>
+                    </span>
+                </button>
+            }
+        }
+    </aside>
+
+    <section class="mpb-stage">
+        <div class="mpb-stage-bar">
+            <div class="mpb-stage-title">
+                @if (!string.IsNullOrEmpty(Model.BackUrl))
+                {
+                    <a class="mpb-back" href="@Model.BackUrl"><i class="bi bi-arrow-left"></i> @Model.BackLabel</a>
+                }
+                <h1>@Model.Title</h1>
+                @if (!string.IsNullOrEmpty(Model.StatusLabel))
+                {
+                    <span class="badge text-bg-light border">@Model.StatusLabel</span>
+                }
+            </div>
+            <div class="mpb-stage-actions">
+                <div class="btn-group btn-group-sm" role="group" aria-label="Rückgängig">
+                    <button type="button" class="btn btn-outline-secondary" id="mpb-undo" title="Rückgängig (Ctrl+Z)" disabled><i class="bi bi-arrow-counterclockwise"></i></button>
+                    <button type="button" class="btn btn-outline-secondary" id="mpb-redo" title="Wiederholen (Ctrl+Y)" disabled><i class="bi bi-arrow-clockwise"></i></button>
+                </div>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Breite">
+                    <button type="button" class="btn btn-outline-secondary active" data-device="desktop" title="Desktop"><i class="bi bi-display"></i></button>
+                    <button type="button" class="btn btn-outline-secondary" data-device="tablet" title="Tablet"><i class="bi bi-tablet"></i></button>
+                    <button type="button" class="btn btn-outline-secondary" data-device="mobile" title="Mobil"><i class="bi bi-phone"></i></button>
+                </div>
+                <button type="button" id="mpb-toggle-preview" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye me-1"></i><span>Vorschau</span></button>
+                @if (!string.IsNullOrEmpty(Model.SettingsUrl))
+                {
+                    <a class="btn btn-sm btn-outline-secondary" href="@Model.SettingsUrl"><i class="bi bi-gear me-1"></i>Einstellungen</a>
+                }
+                <button type="button" id="mpb-save" class="btn btn-sm btn-primary"><i class="bi bi-floppy me-1"></i>Speichern</button>
+            </div>
+        </div>
+        <p id="mpb-status" class="mpb-status" role="status" aria-live="polite"></p>
+        <div class="mpb-stage-frame" id="mpb-stage-frame" data-device="desktop">
+            <div id="mpb-canvas" class="mpb-canvas@(Model.CanvasStylesheets.Count == 0 ? " is-neutral" : "")" aria-label="Seiteninhalt"></div>
+            <iframe id="mpb-preview" class="mpb-preview" title="Vorschau" hidden></iframe>
+        </div>
+        @if (Model.Versions.Count > 0)
+        {
+            <details class="mpb-versions">
+                <summary>Frühere Fassungen (@Model.Versions.Count)</summary>
+                <ul>
+                    @foreach (var v in Model.Versions)
+                    {
+                        <li>
+                            <form method="post" action="@Model.RestoreUrl" onsubmit="return confirm('Fassung @v.Revision wiederherstellen? Der aktuelle Stand wird vorher gesichert.');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="revision" value="@v.Revision" />
+                                Fassung @v.Revision · @v.UpdatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                                <button type="submit" class="btn btn-link btn-sm p-0 ms-2">Wiederherstellen</button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+            </details>
+        }
+    </section>
+</div>
+
+<form id="mpb-token">@Html.AntiForgeryToken()</form>
+<script type="application/json" id="mpb-config">@Html.Raw(Model.ConfigJson)</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.20/summernote-bs5.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.20/lang/summernote-de-DE.min.js"></script>
+<script src="~/_content/MasCMS.PageBuilder/editor.js" asp-append-version="true"></script>

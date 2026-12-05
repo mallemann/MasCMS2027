@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!--
+    MasCMS.PageBuilder – der Pagebuilder als Razor Class Library.
+    Enthält Blockmodell, Blocktypen, Prüfung, Ausgabe (Razor-Partials) und den
+    Editor (JS/CSS als Static Web Assets unter /_content/MasCMS.PageBuilder/).
+    Hängt bewusst nicht von MasCMS2027 ab, damit eine andere Anwendung
+    (später z.B. MyCMS2026) die Bibliothek allein referenzieren kann.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <RootNamespace>MasCMS.PageBuilder</RootNamespace>
+    <AssemblyName>MasCMS.PageBuilder</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="HtmlSanitizer" Version="11.0.26" />
+  </ItemGroup>
+
+</Project>

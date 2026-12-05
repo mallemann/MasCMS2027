@@ -1,0 +1,17 @@
+@page
+@model MasCMS2027.Pages.Admin.Seiten.SeitenBuilderModel
+@{
+    ViewData["Title"] = Model.Editor.Title;
+    Layout = "_BuilderLayout";
+    var flash = TempData["Flash"] as string;
+    var flashError = TempData["FlashError"] as string;
+}
+@if (!string.IsNullOrEmpty(flash))
+{
+    <div class="alert alert-success rounded-0 mb-0 py-2 small">@flash</div>
+}
+@if (!string.IsNullOrEmpty(flashError))
+{
+    <div class="alert alert-danger rounded-0 mb-0 py-2 small">@flashError</div>
+}
+<partial name="/Views/Shared/MasBlocks/Editor/_Editor.cshtml" model="Model.Editor" />

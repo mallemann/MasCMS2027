@@ -1,0 +1,55 @@
+@page
+@model MasCMS2027.Pages.Admin.Medien.MedienIndexModel
+@{
+    ViewData["Title"] = "Medien";
+    ViewData["Section"] = "media";
+}
+<div class="adm-page-head">
+    <div>
+        <h1>Medien</h1>
+        <p class="text-muted mb-0">JPEG, PNG, GIF oder WebP, je höchstens @Model.MaxMb MB. Der Typ wird am Inhalt geprüft.</p>
+    </div>
+</div>
+
+<form method="post" asp-page-handler="Upload" enctype="multipart/form-data" class="card adm-card mb-3">
+    <div class="card-body d-flex flex-wrap gap-2 align-items-end">
+        <div class="flex-grow-1">
+            <label class="form-label small fw-semibold" for="files">Bilder hochladen</label>
+            <input class="form-control" type="file" id="files" name="Files" multiple accept="image/jpeg,image/png,image/gif,image/webp" required />
+        </div>
+        <button class="btn btn-cms" type="submit"><i class="bi bi-upload me-1"></i>Hochladen</button>
+    </div>
+</form>
+
+@if (Model.Items.Count == 0)
+{
+    <p class="text-muted">Noch keine Bilder.</p>
+}
+else
+{
+    <div class="adm-media-grid">
+        @foreach (var m in Model.Items)
+        {
+            var used = Model.Usage.GetValueOrDefault(m.Id) ?? new List<string>();
+            <div class="card adm-card adm-media-item">
+                <img src="~/media/@m.File" alt="" loading="lazy" />
+                <div class="card-body p-2">
+                    <form method="post" asp-page-handler="Rename" asp-route-id="@m.Id" class="input-group input-group-sm mb-1">
+                        <input class="form-control" name="name" value="@m.Name" maxlength="120" aria-label="Name" />
+                        <button class="btn btn-outline-secondary" title="Umbenennen"><i class="bi bi-check-lg"></i></button>
+                    </form>
+                    <div class="small text-muted">@m.Width × @m.Height · @((m.Size / 1024.0).ToString("0")) KB</div>
+                    <div class="small @(used.Count > 0 ? "text-success" : "text-muted")" title="@string.Join(", ", used)">
+                        @(used.Count > 0 ? "Verwendet: " + string.Join(", ", used.Distinct().Take(3)) + (used.Distinct().Count() > 3 ? " …" : "") : "Nicht verwendet")
+                    </div>
+                    @if (used.Count == 0)
+                    {
+                        <form method="post" asp-page-handler="Delete" asp-route-id="@m.Id" class="mt-1" onsubmit="return confirm('«@m.Name» endgültig löschen?');">
+                            <button class="btn btn-sm btn-outline-danger w-100"><i class="bi bi-trash me-1"></i>Löschen</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}

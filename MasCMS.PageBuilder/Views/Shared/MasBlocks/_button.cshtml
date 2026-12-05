@@ -1,0 +1,10 @@
+@model BlockView
+@{
+    var href = Model.Href("href");
+    if (href.Length == 0) { href = "#"; }
+    var variant = Model.Choice("variant", "primary", "primary", "secondary", "ghost");
+    var newTab = Model.Bool("newTab");
+}
+<div class="block block-button @Model.AlignClass()">
+    <a class="btn btn-@variant" href="@href" target="@(newTab ? "_blank" : null)" rel="@(newTab ? "noopener noreferrer" : null)">@Model.Str("label")</a>
+</div>

@@ -1,0 +1,33 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MasCMS2027", "MasCMS2027\MasCMS2027.csproj", "{306C075A-F878-4C36-8E9B-305D1F899951}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MasCMS.PageBuilder", "MasCMS.PageBuilder\MasCMS.PageBuilder.csproj", "{519C8372-05AE-421E-B436-045F7B71FF38}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MasCMS.Tests", "MasCMS.Tests\MasCMS.Tests.csproj", "{9EB7FA64-5800-4780-9667-A831ACC4ED69}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{306C075A-F878-4C36-8E9B-305D1F899951}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{306C075A-F878-4C36-8E9B-305D1F899951}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{306C075A-F878-4C36-8E9B-305D1F899951}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{306C075A-F878-4C36-8E9B-305D1F899951}.Release|Any CPU.Build.0 = Release|Any CPU
+		{519C8372-05AE-421E-B436-045F7B71FF38}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{519C8372-05AE-421E-B436-045F7B71FF38}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{519C8372-05AE-421E-B436-045F7B71FF38}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{519C8372-05AE-421E-B436-045F7B71FF38}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9EB7FA64-5800-4780-9667-A831ACC4ED69}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9EB7FA64-5800-4780-9667-A831ACC4ED69}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9EB7FA64-5800-4780-9667-A831ACC4ED69}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9EB7FA64-5800-4780-9667-A831ACC4ED69}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

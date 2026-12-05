@@ -1,0 +1,116 @@
+@page
+@model MasCMS2027.Pages.Admin.Themes.ThemesEditModel
+@{
+    ViewData["Title"] = Model.IsNew ? "Theme ableiten" : "Theme bearbeiten";
+    ViewData["Section"] = "themes";
+    var groups = ThemeService.Definitions.GroupBy(d => d.Group);
+}
+<div class="adm-page-head">
+    <div>
+        <a class="small text-muted text-decoration-none" href="~/Admin/Themes"><i class="bi bi-arrow-left"></i> Themes</a>
+        <h1>@ViewData["Title"]</h1>
+        <p class="text-muted mb-0">Basis: @Model.BaseName. Ungültige Werte werden beim Speichern durch den Wert der Basis ersetzt.</p>
+    </div>
+</div>
+
+@if (Model.Error != null)
+{
+    <div class="alert alert-danger py-2">@Model.Error</div>
+}
+
+<form method="post" class="card adm-card">
+    <div class="card-body">
+        <input type="hidden" asp-for="Extends" />
+        <div class="mb-3" style="max-width:28rem">
+            <label asp-for="Name" class="form-label fw-semibold">Name</label>
+            <input asp-for="Name" class="form-control" required maxlength="80" />
+        </div>
+
+        @foreach (var g in groups)
+        {
+            <fieldset class="adm-fieldset mb-3">
+                <legend>@g.Key</legend>
+                <div class="adm-var-grid">
+                    @foreach (var d in g)
+                    {
+                        var value = Model.Values.GetValueOrDefault(d.Key, "");
+                        var name = $"Values[{d.Key}]";
+                        <div>
+                            <label class="form-label small fw-semibold" for="v-@d.Key">@d.Label</label>
+                            @switch (d.Type)
+                            {
+                                case "color":
+                                    <div class="input-group input-group-sm">
+                                        <input type="color" class="form-control form-control-color" value="@value" oninput="this.nextElementSibling.value=this.value" aria-label="@d.Label" />
+                                        <input type="text" class="form-control font-monospace" id="v-@d.Key" name="@name" value="@value" pattern="#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})" oninput="if(/^#([0-9a-f]{6})$/i.test(this.value))this.previousElementSibling.value=this.value" />
+                                    </div>
+                                    break;
+                                case "font":
+                                    {
+                                        var known = ThemeService.FindFont(value);
+                                        var custom = known is null;
+                                        <select class="form-select form-select-sm" data-font-select aria-label="@d.Label">
+                                            @foreach (var grp in ThemeService.Fonts.GroupBy(f => f.Group))
+                                            {
+                                                <optgroup label="@grp.Key">
+                                                    @foreach (var f in grp)
+                                                    {
+                                                        <option value="@f.Stack" style="font-family: @f.Stack" selected="@(known == f)">@f.Label</option>
+                                                    }
+                                                </optgroup>
+                                            }
+                                            <option value="" selected="@custom">Eigene Schrift …</option>
+                                        </select>
+                                        <input class="form-control form-control-sm mt-1" id="v-@d.Key" name="@name" value="@value" data-font-input
+                                               hidden="@(!custom)" placeholder="z.B. Montserrat, Arial, sans-serif" />
+                                        <div class="adm-font-sample" data-font-sample style="font-family: @value">Zwölf Boxkämpfer jagen Viktor quer über den grossen Sylter Deich.</div>
+                                    }
+                                    break;
+                                case "choice":
+                                    <select class="form-select form-select-sm" id="v-@d.Key" name="@name">
+                                        @foreach (var c in ThemeService.Choices[d.Key])
+                                        {
+                                            <option value="@c" selected="@(c == value)">@c</option>
+                                        }
+                                    </select>
+                                    break;
+                                default:
+                                    <input class="form-control form-control-sm" id="v-@d.Key" name="@name" value="@value"
+                                           placeholder="@(d.Type == "size" ? "z.B. 1rem, 16px" : d.Type == "number" ? "z.B. 1.6" : "")" />
+                                    break;
+                            }
+                        </div>
+                    }
+                </div>
+            </fieldset>
+        }
+
+        <div class="mb-3">
+            <label asp-for="ExtraCss" class="form-label fw-semibold">Eigenes CSS für dieses Theme</label>
+            <textarea asp-for="ExtraCss" class="form-control font-monospace" rows="8" spellcheck="false" placeholder=".brand { letter-spacing: .1em; }"></textarea>
+            <div class="form-text">Wird als Teil von /theme.css ausgeliefert, nicht in die Seite eingebettet.</div>
+        </div>
+        <button class="btn btn-cms" type="submit"><i class="bi bi-check-lg me-1"></i>@(Model.IsNew ? "Theme anlegen" : "Speichern")</button>
+    </div>
+</form>
+
+<script>
+    // Schriftauswahl: Die Liste setzt das (versteckte) Textfeld; «Eigene Schrift …» blendet es ein.
+    // Eigene Schriften wirken nur, wenn sie beim Besucher installiert sind oder per @@font-face geladen werden.
+    document.querySelectorAll('[data-font-select]').forEach(function (select) {
+        var input = select.parentElement.querySelector('[data-font-input]');
+        var sample = select.parentElement.querySelector('[data-font-sample]');
+        function show() { sample.style.fontFamily = input.value; }
+        select.addEventListener('change', function () {
+            if (select.value) {
+                input.value = select.value;
+                input.hidden = true;
+            } else {
+                input.hidden = false;
+                input.focus();
+            }
+            show();
+        });
+        input.addEventListener('input', show);
+    });
+</script>

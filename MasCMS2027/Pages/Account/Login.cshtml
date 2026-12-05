@@ -1,0 +1,38 @@
+@page
+@model MasCMS2027.Pages.Account.LoginModel
+@inject SiteService SiteSvc
+@{
+    ViewData["Title"] = "Anmelden";
+    Layout = "_AuthLayout";
+    var site = await SiteSvc.GetAsync();
+}
+<h5 class="text-center fw-bold mb-1">@site.Name</h5>
+<p class="text-center text-muted small mb-4">Bitte melden Sie sich an</p>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger py-2 small"><i class="bi bi-exclamation-circle me-1"></i>@Model.ErrorMessage</div>
+}
+
+<form method="post">
+    <input type="hidden" asp-for="ReturnUrl" />
+    <div class="mb-3">
+        <label asp-for="UserName" class="form-label fw-semibold small">Benutzername</label>
+        <div class="input-group">
+            <span class="input-group-text bg-light"><i class="bi bi-person text-muted"></i></span>
+            <input asp-for="UserName" class="form-control" autofocus autocomplete="username" />
+        </div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label fw-semibold small">Passwort</label>
+        <div class="input-group">
+            <span class="input-group-text bg-light"><i class="bi bi-lock text-muted"></i></span>
+            <input asp-for="Password" type="password" class="form-control" autocomplete="current-password" />
+        </div>
+    </div>
+    <div class="mb-4 form-check">
+        <input asp-for="RememberMe" class="form-check-input" type="checkbox" />
+        <label asp-for="RememberMe" class="form-check-label small">Angemeldet bleiben</label>
+    </div>
+    <button type="submit" class="btn btn-cms w-100 py-2"><i class="bi bi-box-arrow-in-right me-2"></i>Anmelden</button>
+</form>

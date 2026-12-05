@@ -1,0 +1,28 @@
+{
+  "id": "nord",
+  "name": "Nord",
+  "description": "Dunkles, kompaktes Theme. Überschriften und Text in einer serifenlosen Schrift.",
+  "variables": {
+    "color-bg": "#0f1720",
+    "color-surface": "#16202b",
+    "color-text": "#e7eef5",
+    "color-muted": "#a9b8c7",
+    "color-accent": "#88c0d0",
+    "color-accent-contrast": "#0f1720",
+    "color-border": "#243140",
+    "color-header": "#121b24",
+    "color-footer": "#0b1218",
+    "color-footer-text": "#d5e0ea",
+    "font-body": "Segoe UI, Helvetica Neue, sans-serif",
+    "font-heading": "Segoe UI, Helvetica Neue, sans-serif",
+    "font-size": "17px",
+    "line-height": "1.55",
+    "heading-style": "normal",
+    "content-width": "68rem",
+    "radius": "4px",
+    "space": "0.9rem",
+    "nav-tracking": "0.04em",
+    "nav-transform": "uppercase",
+    "shadow": "none"
+  }
+}

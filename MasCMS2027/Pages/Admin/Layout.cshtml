@@ -1,0 +1,15 @@
+@page
+@model MasCMS2027.Pages.Admin.LayoutModel
+@{
+    ViewData["Title"] = Model.Editor.Title;
+    Layout = "_BuilderLayout";
+}
+<div class="adm-area-switch">
+    <span class="small text-muted me-2">Bereich:</span>
+    <div class="btn-group btn-group-sm">
+        <a class="btn @(Model.Area == "header" ? "btn-primary" : "btn-outline-secondary")" href="~/Admin/Layout?area=header"><i class="bi bi-arrow-bar-up me-1"></i>Kopfzeile</a>
+        <a class="btn @(Model.Area == "footer" ? "btn-primary" : "btn-outline-secondary")" href="~/Admin/Layout?area=footer"><i class="bi bi-arrow-bar-down me-1"></i>Fusszeile</a>
+    </div>
+    <span class="small text-muted ms-3">Der Name der Website steht immer links in der Kopfzeile. Die Anmelde-Schaltfläche steuern Sie unter Einstellungen.</span>
+</div>
+<partial name="/Views/Shared/MasBlocks/Editor/_Editor.cshtml" model="Model.Editor" />

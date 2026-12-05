@@ -1,0 +1,18 @@
+@model BlockView
+@*
+    Row: 1–6 Spalten, Breiten in Prozent. Ausgegeben als CSS-Grid mit Bruchteilen (40fr 20fr …),
+    damit der Spaltenabstand nicht zur Breite addiert wird. Ältere Seiten ohne Breiten: gleich breit.
+*@
+@{
+    var n = Math.Clamp(Model.SlotCount, 1, 6);
+    var widths = Model.Widths("widths", n);
+    var template = string.Join(" ", widths.Select(w => $"minmax(0, {w}fr)"));
+    var gap = Model.Choice("gap", "md", "sm", "md", "lg");
+    var stack = Model.Choice("stack", "tablet", "tablet", "mobile", "never");
+}
+<div class="block block-columns columns-@n gap-@gap stack-@stack" style="--cols: @template">
+    @for (var i = 0; i < Model.SlotCount; i++)
+    {
+        <div class="column">@await Html.RenderBlocksAsync(Model.Slot(i), Model.Context)</div>
+    }
+</div>

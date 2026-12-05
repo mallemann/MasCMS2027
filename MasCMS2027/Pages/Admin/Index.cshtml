@@ -1,0 +1,73 @@
+@page
+@model MasCMS2027.Pages.Admin.AdminIndexModel
+@{
+    ViewData["Title"] = "Übersicht";
+    ViewData["Section"] = "dashboard";
+}
+<div class="adm-page-head">
+    <div>
+        <h1>Übersicht</h1>
+        <p class="text-muted mb-0">Seiten aus Blöcken bauen, Menüs pflegen, Theme wählen.</p>
+    </div>
+    <a class="btn btn-cms" href="~/Admin/Seiten#neu"><i class="bi bi-plus-lg me-1"></i>Neue Seite</a>
+</div>
+
+<div class="adm-stats">
+    <a class="adm-stat" href="~/Admin/Seiten"><span>@Model.PageCount</span>Seiten<small>@Model.Published veröffentlicht · @Model.Drafts Entwürfe</small></a>
+    <a class="adm-stat" href="~/Admin/Seiten"><span>@Model.Restricted</span>mit Rolle<small>nur nach Anmeldung sichtbar</small></a>
+    <a class="adm-stat" href="~/Admin/Medien"><span>@Model.MediaCount</span>Bilder<small>in der Medienverwaltung</small></a>
+    <a class="adm-stat" href="~/Admin/Menues"><span>@Model.MenuCount</span>Menüs<small>höchstens drei Ebenen</small></a>
+    <a class="adm-stat" href="~/Admin/Benutzer"><span>@Model.UserCount</span>Benutzer<small>mit Rollen</small></a>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card adm-card h-100">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-clock-history me-1"></i>Zuletzt geändert</div>
+            @if (Model.Recent.Count == 0)
+            {
+                <div class="card-body text-muted">Noch keine Seiten.</div>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var p in Model.Recent)
+                    {
+                        <li class="list-group-item d-flex align-items-center gap-2">
+                            <i class="bi bi-file-earmark-text text-muted"></i>
+                            <a href="~/Admin/Seiten/Builder?id=@p.Id" class="fw-semibold text-decoration-none">@p.Title</a>
+                            @if (Model.Home?.Id == p.Id) { <span class="badge text-bg-info">Startseite</span> }
+                            <span class="badge @(p.IsPublished ? "text-bg-success" : "text-bg-secondary")">@(p.IsPublished ? "Veröffentlicht" : "Entwurf")</span>
+                            <span class="ms-auto small text-muted">@p.UpdatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card adm-card mb-3">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-signpost-split me-1"></i>Nächste Schritte</div>
+            <div class="card-body">
+                @if (Model.NextSteps.Count == 0)
+                {
+                    <p class="mb-0 text-success"><i class="bi bi-check-circle me-1"></i>Alles Wesentliche ist eingerichtet.</p>
+                }
+                else
+                {
+                    <ul class="mb-0 ps-3">
+                        @foreach (var s in Model.NextSteps) { <li>@s</li> }
+                    </ul>
+                }
+            </div>
+        </div>
+        <div class="card adm-card">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-palette me-1"></i>Gestaltung</div>
+            <div class="card-body">
+                <p class="mb-2">Aktives Theme: <strong>@Model.ThemeName</strong></p>
+                <a class="btn btn-sm btn-outline-secondary" href="~/Admin/Themes">Themes</a>
+                <a class="btn btn-sm btn-outline-secondary" href="~/Admin/Layout">Kopf- und Fusszeile</a>
+            </div>
+        </div>
+    </div>
+</div>

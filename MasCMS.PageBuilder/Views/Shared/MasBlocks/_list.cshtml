@@ -1,0 +1,25 @@
+@model BlockView
+@{
+    var items = Model.Strings("items");
+}
+@if (items.Count > 0)
+{
+    if (Model.Bool("ordered"))
+    {
+        <ol class="block block-list">
+            @foreach (var item in items)
+            {
+                <li>@item</li>
+            }
+        </ol>
+    }
+    else
+    {
+        <ul class="block block-list">
+            @foreach (var item in items)
+            {
+                <li>@item</li>
+            }
+        </ul>
+    }
+}

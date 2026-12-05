@@ -1,0 +1,43 @@
+@page
+@model MasCMS2027.Pages.Setup.SetupIndexModel
+@{
+    ViewData["Title"] = "Ersteinrichtung";
+    Layout = "_AuthLayout";
+}
+<h5 class="text-center fw-bold mb-1">Ersteinrichtung</h5>
+<p class="text-center text-muted small mb-4">Website benennen und das erste Administratorkonto anlegen.</p>
+
+@if (Model.Error != null)
+{
+    <div class="alert alert-danger py-2 small"><i class="bi bi-exclamation-circle me-1"></i>@Model.Error</div>
+}
+
+<form method="post">
+    <div class="mb-3">
+        <label asp-for="SiteName" class="form-label fw-semibold small">Name der Website</label>
+        <input asp-for="SiteName" class="form-control" required maxlength="120" autofocus placeholder="z.B. Golfclub Limpachtal" />
+    </div>
+    <hr class="my-3" />
+    <div class="mb-3">
+        <label asp-for="AdminUser" class="form-label fw-semibold small">Benutzername</label>
+        <input asp-for="AdminUser" class="form-control" required maxlength="60" autocomplete="username" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="AdminEmail" class="form-label fw-semibold small">E-Mail (optional)</label>
+        <input asp-for="AdminEmail" type="email" class="form-control" autocomplete="email" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="AdminPw" class="form-label fw-semibold small">Passwort</label>
+        <input asp-for="AdminPw" type="password" class="form-control" required minlength="@UserService.MinPasswordLength" autocomplete="new-password" />
+        <div class="form-text">Mindestens @UserService.MinPasswordLength Zeichen.</div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="AdminPwConf" class="form-label fw-semibold small">Passwort wiederholen</label>
+        <input asp-for="AdminPwConf" type="password" class="form-control" required minlength="@UserService.MinPasswordLength" autocomplete="new-password" />
+    </div>
+    <div class="form-check mb-4">
+        <input asp-for="LoadDemo" class="form-check-input" type="checkbox" />
+        <label asp-for="LoadDemo" class="form-check-label small">Beispielwebsite «Bergatelier» laden (Seiten, Menü, Bild)</label>
+    </div>
+    <button type="submit" class="btn btn-cms w-100 py-2"><i class="bi bi-check2-circle me-2"></i>Einrichten</button>
+</form>

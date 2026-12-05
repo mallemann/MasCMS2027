@@ -1,0 +1,58 @@
+@page
+@model MasCMS2027.Pages.Admin.Themes.ThemesIndexModel
+@{
+    ViewData["Title"] = "Themes";
+    ViewData["Section"] = "themes";
+}
+<div class="adm-page-head">
+    <div>
+        <h1>Themes</h1>
+        <p class="text-muted mb-0">Ein Theme setzt Farben, Schriften und Abstände. Eigene Themes leiten von einem mitgelieferten ab.</p>
+    </div>
+</div>
+
+<div class="adm-theme-grid">
+    @foreach (var t in Model.Items)
+    {
+        var isActive = t.Id == Model.Active;
+        var sw = Model.Themes.Swatches(t.Id);
+        <div class="card adm-card adm-theme-card @(isActive ? "is-active" : "")">
+            <div class="adm-swatches">
+                @foreach (var c in sw.Values)
+                {
+                    <span style="background:@c"></span>
+                }
+            </div>
+            <div class="card-body">
+                <h2 class="h6 fw-bold mb-1">
+                    @t.Name
+                    @if (isActive) { <span class="badge text-bg-success ms-1">Aktiv</span> }
+                    @if (!t.Builtin) { <span class="badge text-bg-light border ms-1">Eigenes</span> }
+                </h2>
+                <p class="small text-muted">@t.Description</p>
+                <div class="d-flex flex-wrap gap-1">
+                    @if (!isActive)
+                    {
+                        <form method="post" asp-page-handler="Activate" asp-route-id="@t.Id">
+                            <button class="btn btn-sm btn-cms"><i class="bi bi-check2 me-1"></i>Aktivieren</button>
+                        </form>
+                    }
+                    @if (t.Builtin)
+                    {
+                        <a class="btn btn-sm btn-outline-secondary" href="~/Admin/Themes/Edit?extends=@t.Id"><i class="bi bi-node-plus me-1"></i>Ableiten</a>
+                    }
+                    else
+                    {
+                        <a class="btn btn-sm btn-outline-secondary" href="~/Admin/Themes/Edit?id=@t.Id"><i class="bi bi-pencil me-1"></i>Bearbeiten</a>
+                        @if (!isActive)
+                        {
+                            <form method="post" asp-page-handler="Delete" asp-route-id="@t.Id" onsubmit="return confirm('Theme «@t.Name» löschen?');">
+                                <button class="btn btn-sm btn-outline-danger" title="Löschen"><i class="bi bi-trash"></i></button>
+                            </form>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

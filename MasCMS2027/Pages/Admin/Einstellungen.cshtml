@@ -1,0 +1,95 @@
+@page
+@model MasCMS2027.Pages.Admin.EinstellungenModel
+@{
+    ViewData["Title"] = "Einstellungen";
+    ViewData["Section"] = "settings";
+}
+<div class="adm-page-head">
+    <div>
+        <h1>Einstellungen</h1>
+        <p class="text-muted mb-0">Gelten für die ganze Website.</p>
+    </div>
+</div>
+
+@if (Model.Error != null)
+{
+    <div class="alert alert-danger py-2">@Model.Error</div>
+}
+
+<form method="post" class="card adm-card adm-form">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Name" class="form-label fw-semibold">Name der Website</label>
+                <input asp-for="Name" class="form-control" required maxlength="120" />
+                <div class="form-text">Steht links in der Kopfzeile und im Browsertitel.</div>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Tagline" class="form-label fw-semibold">Untertitel</label>
+                <input asp-for="Tagline" class="form-control" maxlength="200" />
+                <div class="form-text">Beschreibung für Seiten ohne eigene Meta-Description.</div>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="HomePageId" class="form-label fw-semibold">Startseite</label>
+                <select asp-for="HomePageId" class="form-select">
+                    <option value="">— keine —</option>
+                    @foreach (var p in Model.Pages)
+                    {
+                        <option value="@p.Id">@p.Title@(p.IsPublished ? "" : " (Entwurf)")</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="LoginButton" class="form-label fw-semibold">Anmelde-Schaltfläche</label>
+                <select asp-for="LoginButton" class="form-select">
+                    <option value="header">Rechts in der Kopfzeile</option>
+                    <option value="off">Ausblenden (Block «Anmeldung» selbst setzen)</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="MaxUploadMb" class="form-label fw-semibold">Höchstgrösse je Bild (MB)</label>
+                <input asp-for="MaxUploadMb" type="number" min="1" max="50" class="form-control" />
+            </div>
+            <div class="col-12"><hr class="my-1" /><h2 class="h6 fw-semibold mt-2 mb-0">Adresse und Suchmaschinen</h2></div>
+            <div class="col-md-6">
+                <label asp-for="PrimaryUrl" class="form-label fw-semibold">Hauptadresse</label>
+                <input asp-for="PrimaryUrl" class="form-control" placeholder="https://www.beispiel.ch" maxlength="200" />
+                <div class="form-text">
+                    Adresse der Startseite, z.B. <code>https://www.beispiel.ch</code> (unter einem Unterpfad:
+                    <code>https://masdrive.ch/mascms</code>). Aufrufe über andere Hostnamen leiten dann dauerhaft
+                    hierher um (die Verwaltung nicht); Sitemap und canonical verwenden diese Adresse.
+                    Erst eintragen, wenn die Domain auf diesen Server zeigt. Aufgerufen gerade über
+                    <code>@Model.CurrentOrigin</code>.
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-check mt-md-4">
+                    <input asp-for="AllowIndexing" class="form-check-input" type="checkbox" />
+                    <label asp-for="AllowIndexing" class="form-check-label">Suchmaschinen dürfen öffentliche Seiten indexieren</label>
+                </div>
+                <div class="form-text">
+                    Ein: Seiten mit <code>index, follow</code>, <code>/robots.txt</code> mit Sitemap-Zeile, <code>/sitemap.xml</code>
+                    mit allen veröffentlichten, öffentlichen Seiten. Aus: <code>noindex</code>, <code>robots.txt</code> sperrt alles,
+                    keine Sitemap.
+                </div>
+            </div>
+            <div class="col-12">
+                <label asp-for="RedirectsText" class="form-label fw-semibold">Weiterleitungen alter Adressen</label>
+                <textarea asp-for="RedirectsText" class="form-control font-monospace" rows="6" spellcheck="false"
+                          placeholder="/alte-seite/          /neue-seite&#10;/ordner/unterseite/   /unterseite"></textarea>
+                <div class="form-text">
+                    Eine Zeile je Weiterleitung: alte Adresse, Leerzeichen, neues Ziel (Pfad dieser Website oder Adresse mit https://).
+                    Dauerhaft (301), Gross-/Kleinschreibung und <code>/</code> am Ende spielen keine Rolle; Zeilen mit <code>#</code> am Anfang werden ignoriert (und nicht gespeichert).
+                    Adressen mit <code>/</code> am Ende leiten auch ohne Eintrag auf die Fassung ohne <code>/</code> um.
+                </div>
+            </div>
+            <div class="col-12"><hr class="my-1" /></div>
+            <div class="col-12">
+                <label asp-for="ExtraCss" class="form-label fw-semibold">Zusätzliches CSS für die ganze Website</label>
+                <textarea asp-for="ExtraCss" class="form-control font-monospace" rows="8" spellcheck="false"></textarea>
+                <div class="form-text">Wird nach dem Theme über /theme.css ausgeliefert.</div>
+            </div>
+        </div>
+        <button class="btn btn-cms mt-3" type="submit"><i class="bi bi-check-lg me-1"></i>Speichern</button>
+    </div>
+</form>

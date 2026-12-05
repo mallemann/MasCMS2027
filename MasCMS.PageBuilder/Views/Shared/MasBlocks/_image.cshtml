@@ -1,0 +1,26 @@
+@model BlockView
+@{
+    var media = Model.Context.GetMedia(Model.Str("mediaId"));
+}
+@if (media is not null)
+{
+    var width = Model.Choice("width", "wide", "small", "medium", "wide");
+    var alt = Model.Str("alt");
+    var caption = Model.Str("caption");
+    var href = Model.Href("href");
+    var newTab = Model.Bool("newTab");
+    <figure class="block block-image width-@width @Model.AlignClass(fallback: "center")">
+        @if (href.Length > 0)
+        {
+            <a href="@href" target="@(newTab ? "_blank" : null)" rel="@(newTab ? "noopener noreferrer" : null)"><img src="@media.Url" alt="@alt" width="@media.Width" height="@media.Height" loading="lazy"></a>
+        }
+        else
+        {
+            <img src="@media.Url" alt="@alt" width="@media.Width" height="@media.Height" loading="lazy">
+        }
+        @if (caption.Length > 0)
+        {
+            <figcaption>@caption</figcaption>
+        }
+    </figure>
+}

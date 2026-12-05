@@ -1,0 +1,3 @@
+.site-header { border-bottom-color: transparent; }
+.block-heading { font-weight: 640; letter-spacing: -0.03em; }
+.btn { border-radius: var(--radius); }

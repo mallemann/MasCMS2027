@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>MasCMS2027</RootNamespace>
+    <AssemblyName>MasCMS2027</AssemblyName>
+    <AspNetCoreHostingModel>InProcess</AspNetCoreHostingModel>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MasCMS.PageBuilder\MasCMS.PageBuilder.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Mitgelieferte Themes (theme.json + style.css): liegen ausserhalb von wwwroot, ausgeliefert über /theme.css -->
+    <Content Update="Themes\**\*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="Themes\**\*.css" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+
+    <!-- Wartungsseite, inaktiv. Zum Abschalten auf dem Server in app_offline.htm umbenennen. -->
+    <Content Include="_app_offline.htm" CopyToPublishDirectory="PreserveNewest" />
+
+    <!-- Laufzeitdaten: nie publizieren, sonst überschreibt ein Deploy die Inhalte auf dem Server -->
+    <Content Remove="App_Data\**" />
+    <None Remove="App_Data\**" />
+    <Compile Remove="App_Data\**" />
+
+    <!-- Secrets: nie publizieren -->
+    <Content Update="appsettings.Development.json">
+      <CopyToPublishDirectory>Never</CopyToPublishDirectory>
+    </Content>
+    <Content Update="appsettings.Production.json">
+      <CopyToPublishDirectory>Never</CopyToPublishDirectory>
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+</Project>

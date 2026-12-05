@@ -1,0 +1,24 @@
+@model BlockView
+@*
+    Menü ohne JavaScript. Horizontal: auf schmalen Bildschirmen ein Knopf mit drei Strichen (offen: ✕),
+    der per Checkbox die Liste öffnet. Unterseiten klappt dort ein Pfeil neben dem Eintrag auf (_MenuItems).
+*@
+@{
+    var menu = Model.Context.GetMenu(Model.Str("menuId"));
+}
+@if (menu is not null)
+{
+    var variant = Model.Choice("variant", "horizontal", "horizontal", "vertical");
+    var toggleId = "nav-" + Model.SafeId;
+    <nav class="block block-menu nav nav-@variant" aria-label="@menu.Name">
+        @if (variant == "horizontal")
+        {
+            <input class="nav-toggle" type="checkbox" id="@toggleId">
+            <label class="nav-burger" for="@toggleId" title="Menü">
+                <span class="nav-burger-icon" aria-hidden="true"></span>
+                <span class="nav-sr">Menü</span>
+            </label>
+        }
+        <partial name="/Views/Shared/MasBlocks/_MenuItems.cshtml" model="menu.Items" />
+    </nav>
+}

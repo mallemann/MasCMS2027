@@ -1,0 +1,27 @@
+@model BlockView
+@* Tabs ohne JavaScript: Radio-Buttons plus CSS (site.css). *@
+@{
+    var labels = Model.Strings("labels");
+    var id = "tabs-" + Model.SafeId;
+}
+@if (labels.Count > 0)
+{
+    <div class="block block-tabs">
+        @for (var i = 0; i < labels.Count; i++)
+        {
+            <input type="radio" name="@id" id="@($"{id}-{i}")" checked="@(i == 0)">
+        }
+        <div class="tab-labels" role="tablist">
+            @for (var i = 0; i < labels.Count; i++)
+            {
+                <label for="@($"{id}-{i}")">@labels[i]</label>
+            }
+        </div>
+        <div class="tab-panels">
+            @for (var i = 0; i < labels.Count; i++)
+            {
+                <div class="tab-panel" role="tabpanel">@await Html.RenderBlocksAsync(Model.Slot(i), Model.Context)</div>
+            }
+        </div>
+    </div>
+}

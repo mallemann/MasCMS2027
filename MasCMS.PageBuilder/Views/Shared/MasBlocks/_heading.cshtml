@@ -1,0 +1,6 @@
+@model BlockView
+@{
+    var level = Model.Choice("level", "2", "1", "2", "3", "4");
+    var cls = "block block-heading " + Model.AlignClass();
+}
+@Html.Raw($"<h{level} class=\"{cls}\">")@Model.Str("text")@Html.Raw($"</h{level}>")

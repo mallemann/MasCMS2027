@@ -1,0 +1,28 @@
+{
+  "id": "editorial",
+  "name": "Editorial",
+  "description": "Papier, schwarze Tinte, roter Akzent. Wie ein schmales Heft.",
+  "variables": {
+    "color-bg": "#f3efe4",
+    "color-surface": "#faf7f0",
+    "color-text": "#1a120b",
+    "color-muted": "#5c5146",
+    "color-accent": "#8f1d1d",
+    "color-accent-contrast": "#fff8f4",
+    "color-border": "#1a120b",
+    "color-header": "#f3efe4",
+    "color-footer": "#1a120b",
+    "color-footer-text": "#f3efe4",
+    "font-body": "Palatino Linotype, Palatino, Book Antiqua, Georgia, serif",
+    "font-heading": "Palatino Linotype, Palatino, Book Antiqua, Georgia, serif",
+    "font-size": "19px",
+    "line-height": "1.55",
+    "heading-style": "italic",
+    "content-width": "46rem",
+    "radius": "0px",
+    "space": "1.05rem",
+    "nav-tracking": "0.12em",
+    "nav-transform": "uppercase",
+    "shadow": "sharp"
+  }
+}

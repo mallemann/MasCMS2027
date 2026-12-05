@@ -1,0 +1,51 @@
+@page
+@model MasCMS2027.Pages.Admin.RollenModel
+@{
+    ViewData["Title"] = "Rollen";
+    ViewData["Section"] = "roles";
+}
+<div class="adm-page-head">
+    <div>
+        <h1>Rollen</h1>
+        <p class="text-muted mb-0">Eine Seite ist entweder öffentlich oder einer Rolle zugeordnet. Administratoren sehen alles.</p>
+    </div>
+</div>
+
+<form method="post" asp-page-handler="Create" class="card adm-card mb-3">
+    <div class="card-body row g-2 align-items-end">
+        <div class="col-md-4">
+            <label asp-for="NewName" class="form-label small fw-semibold">Neue Rolle</label>
+            <input asp-for="NewName" class="form-control" placeholder="z.B. Vorstand" required maxlength="40" />
+        </div>
+        <div class="col-md-6">
+            <label asp-for="NewDescription" class="form-label small fw-semibold">Beschreibung</label>
+            <input asp-for="NewDescription" class="form-control" maxlength="200" />
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-cms w-100" type="submit"><i class="bi bi-plus-lg me-1"></i>Anlegen</button>
+        </div>
+    </div>
+</form>
+
+<div class="card adm-card">
+    <ul class="list-group list-group-flush">
+        @foreach (var r in Model.Items)
+        {
+            var builtIn = CmsRoles.BuiltIn.Contains(r.Name);
+            <li class="list-group-item d-flex align-items-center gap-3">
+                <i class="bi @(r.Name == CmsRoles.Administrator ? "bi-shield-fill-check text-primary" : "bi-person-badge text-muted")"></i>
+                <div>
+                    <div class="fw-semibold">@r.Name @if (builtIn) { <span class="badge text-bg-light border ms-1">Standard</span> }</div>
+                    <div class="small text-muted">@r.Description</div>
+                </div>
+                <span class="ms-auto small text-muted text-nowrap">@Model.UserCount[r.Name] Benutzer · @Model.PageCount[r.Name] Seiten</span>
+                @if (!builtIn)
+                {
+                    <form method="post" asp-page-handler="Delete" asp-route-name="@r.Name" onsubmit="return confirm('Rolle «@r.Name» löschen? Sie wird auch bei allen Benutzern entfernt.');">
+                        <button class="btn btn-sm btn-outline-danger" title="Löschen"><i class="bi bi-trash"></i></button>
+                    </form>
+                }
+            </li>
+        }
+    </ul>
+</div>

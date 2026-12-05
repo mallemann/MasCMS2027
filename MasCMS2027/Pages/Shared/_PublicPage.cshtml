@@ -1,0 +1,78 @@
+@model PublicPageModel
+@*
+    Gerüst der öffentlichen Website: Kopfzeile (Name + Blöcke + Anmeldung), Inhalt, Fusszeile.
+    Kein JavaScript: Menü, Tabs und Akkordeon funktionieren mit HTML und CSS.
+    Ausnahme: Galerie und Slider laden blocks.js (nur auf Seiten, die sie enthalten).
+*@
+@{
+    var site = Model.Site;
+    var ctx = Model.Context;
+    var robots = Model.IsPreview || !site.AllowIndexing ? "noindex, nofollow" : "index, follow";
+    var title = Model.Title == site.Name ? site.Name : $"{Model.Title} – {site.Name}";
+}
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@title</title>
+    @if (!string.IsNullOrEmpty(Model.MetaDescription))
+    {
+        <meta name="description" content="@Model.MetaDescription">
+    }
+    <meta name="robots" content="@robots">
+    @if (Model.CanonicalUrl.Length > 0)
+    {
+        <link rel="canonical" href="@Model.CanonicalUrl">
+    }
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/theme.css?v=@Model.ThemeVersion">
+    @if (Model.NeedsScript)
+    {
+        <script src="~/_content/MasCMS.PageBuilder/blocks.js" asp-append-version="true" defer></script>
+    }
+</head>
+<body>
+    <a class="skip-link" href="#inhalt">Zum Inhalt</a>
+    @if (Model.IsPreview)
+    {
+        <p class="preview-banner">Vorschau@(string.IsNullOrEmpty(Model.PreviewNote) ? "" : " · " + Model.PreviewNote) · nicht gespeichert</p>
+    }
+    <header class="site-header">
+        <div class="container header-bar">
+            <a class="brand" href="@Model.HomeUrl">@site.Name</a>
+            <div class="header-tools">
+                @if (Model.Header.Count > 0)
+                {
+                    <div class="header-slot">@await Html.RenderBlocksAsync(Model.Header, ctx)</div>
+                }
+                @if (site.LoginButton == "header")
+                {
+                    <partial name="/Views/Shared/MasBlocks/_AccountLinks.cshtml" model="ctx.Account" />
+                }
+            </div>
+        </div>
+    </header>
+    <main id="inhalt" class="site-main">
+        <div class="container">
+            @if (Model.Message != null)
+            {
+                <div class="site-message">
+                    @Html.Raw(Model.Message)
+                </div>
+            }
+            else
+            {
+                @await Html.RenderBlocksAsync(Model.Blocks, ctx)
+            }
+        </div>
+    </main>
+    @if (Model.Footer.Count > 0)
+    {
+        <footer class="site-footer">
+            <div class="container">@await Html.RenderBlocksAsync(Model.Footer, ctx)</div>
+        </footer>
+    }
+</body>
+</html>

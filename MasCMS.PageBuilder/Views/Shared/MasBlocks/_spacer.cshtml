@@ -1,0 +1,12 @@
+@model BlockView
+@{
+    var size = Model.Choice("size", "md", "sm", "md", "lg", "xl");
+}
+@if (Model.Bool("line"))
+{
+    <hr class="block block-spacer size-@size has-line">
+}
+else
+{
+    <div class="block block-spacer size-@size" aria-hidden="true"></div>
+}

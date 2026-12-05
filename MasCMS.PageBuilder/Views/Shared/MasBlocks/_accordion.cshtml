@@ -1,0 +1,16 @@
+@model BlockView
+@{
+    var titles = Model.Strings("titles");
+}
+@if (titles.Count > 0)
+{
+    <div class="block block-accordion">
+        @for (var i = 0; i < titles.Count; i++)
+        {
+            <details class="acc-item" open="@(i == 0)">
+                <summary>@titles[i]</summary>
+                <div class="acc-body">@await Html.RenderBlocksAsync(Model.Slot(i), Model.Context)</div>
+            </details>
+        }
+    </div>
+}

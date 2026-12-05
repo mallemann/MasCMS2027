@@ -1,0 +1,46 @@
+@model BlockView
+@*
+    Slider: Bildband mit CSS-Scroll-Snap, ohne JavaScript wisch- und scrollbar.
+    Format «Original»: jedes Bild in seinem Seitenverhältnis, nichts beschnitten (Höhe = höchstes Bild, höchstens 80 % der Fensterhöhe).
+    Feste Formate (16:9 …) füllen den Rahmen und beschneiden den Überstand.
+    blocks.js blendet Pfeile und Punkte ein und übernimmt den automatischen Wechsel
+    (pausiert bei Maus oder Fokus, entfällt bei «Bewegung reduzieren»).
+*@
+@{
+    var images = Model.Images("images");
+    var ratio = Model.Choice("ratio", "original", "original", "16-9", "21-9", "3-2", "4-3", "square");
+    var captions = Model.Bool("captions");
+    var autoplay = Model.Bool("autoplay") && images.Count > 1;
+    var interval = Model.Int("interval", 5, 3, 15);
+}
+@if (images.Count > 0)
+{
+    <div class="block block-slider ratio-@ratio" data-mas-slider data-autoplay="@(autoplay ? interval.ToString() : null)"
+         role="region" aria-roledescription="Karussell" aria-label="Bilder">
+        <div class="slider-track" tabindex="0">
+            @for (var i = 0; i < images.Count; i++)
+            {
+                var image = images[i];
+                <figure class="slider-slide" role="group" aria-roledescription="Bild" aria-label="@(i + 1) von @images.Count">
+                    <img src="@image.Media.Url" alt="@image.Alt" width="@image.Media.Width" height="@image.Media.Height" loading="@(i == 0 ? "eager" : "lazy")">
+                    @if (captions && image.Caption.Length > 0)
+                    {
+                        <figcaption>@image.Caption</figcaption>
+                    }
+                </figure>
+            }
+        </div>
+        @if (images.Count > 1)
+        {
+            if (Model.Bool("arrows"))
+            {
+                <button type="button" class="slider-arrow slider-prev" aria-label="Vorheriges Bild" hidden>&#8249;</button>
+                <button type="button" class="slider-arrow slider-next" aria-label="Nächstes Bild" hidden>&#8250;</button>
+            }
+            if (Model.Bool("dots"))
+            {
+                <div class="slider-dots" hidden></div>
+            }
+        }
+    </div>
+}

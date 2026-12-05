@@ -1,0 +1,35 @@
+@model IReadOnlyList<MenuLink>
+@*
+    Eine Menüebene (rekursiv). Einträge mit Unterseiten bekommen eine Checkbox und einen Pfeil:
+    auf schmalen Bildschirmen klappt der Pfeil die Unterseiten auf, der Name öffnet weiterhin die Seite.
+    Auf dem Desktop sind beide ausgeblendet (Aufklappen per Maus/Fokus). Liegt die aktuelle Seite
+    darunter, ist die Ebene von Anfang an offen.
+*@
+@functions {
+    private static bool ContainsCurrent(MenuLink item)
+        => item.Children.Any(c => c.IsCurrent || ContainsCurrent(c));
+}
+@if (Model.Count > 0)
+{
+    <ul class="nav-list">
+        @foreach (var item in Model)
+        {
+            var hasChildren = item.Children.Count > 0;
+            <li class="@(hasChildren ? "has-children" : null)">
+                <a href="@item.Href"
+                   aria-current="@(item.IsCurrent ? "page" : null)"
+                   target="@(item.NewTab ? "_blank" : null)"
+                   rel="@(item.NewTab ? "noopener noreferrer" : null)">@item.Label</a>
+                @if (hasChildren)
+                {
+                    var subId = "navsub-" + Guid.NewGuid().ToString("N")[..10];
+                    <input class="nav-sub-toggle" type="checkbox" id="@subId" checked="@ContainsCurrent(item)">
+                    <label class="nav-sub-label" for="@subId" title="Unterseiten von @item.Label">
+                        <span class="nav-sr">Unterseiten von @item.Label</span>
+                    </label>
+                    <partial name="/Views/Shared/MasBlocks/_MenuItems.cshtml" model="item.Children" />
+                }
+            </li>
+        }
+    </ul>
+}

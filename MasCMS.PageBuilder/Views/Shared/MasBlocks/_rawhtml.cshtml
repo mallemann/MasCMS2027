@@ -1,0 +1,22 @@
+@model BlockView
+@*
+    Absichtlich ungefiltert: Werkzeug der Administration, wie ein Template mit vollem Markup.
+    CSS gilt nur für diesen Block (auf #blk-{id} beschränkt), JavaScript läuft nach dem HTML.
+    Im Skript liefert document.currentScript.parentElement den Block.
+*@
+@{
+    var id = "blk-" + Model.SafeId;
+    var css = Model.Str("css").Trim();
+    var js = Model.Str("js").Trim();
+}
+<div class="block block-raw" id="@id">
+    @if (css.Length > 0)
+    {
+        <style>@Html.Raw(CssScoper.Scope(css, "#" + id).Replace("</style", @"<\/style", StringComparison.OrdinalIgnoreCase))</style>
+    }
+    @Html.Raw(Model.Str("html"))
+    @if (js.Length > 0)
+    {
+        <script>@Html.Raw(js.Replace("</script", @"<\/script", StringComparison.OrdinalIgnoreCase))</script>
+    }
+</div>
