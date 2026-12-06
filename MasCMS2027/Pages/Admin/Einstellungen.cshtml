@@ -83,6 +83,22 @@
                     Adressen mit <code>/</code> am Ende leiten auch ohne Eintrag auf die Fassung ohne <code>/</code> um.
                 </div>
             </div>
+            <div class="col-12"><hr class="my-1" /><h2 class="h6 fw-semibold mt-2 mb-0">Besucherstatistik</h2></div>
+            <div class="col-md-8">
+                <label asp-for="TrackerScriptUrl" class="form-label fw-semibold">Adresse des Tracker-Skripts</label>
+                <input asp-for="TrackerScriptUrl" class="form-control" placeholder="https://statistik.beispiel.ch/tracker.js" maxlength="300" />
+            </div>
+            <div class="col-md-4">
+                <label asp-for="TrackerSiteId" class="form-label fw-semibold">Website-Kennung</label>
+                <input asp-for="TrackerSiteId" class="form-control font-monospace" placeholder="AB12CD34" maxlength="64" />
+            </div>
+            <div class="col-12 mt-1">
+                <div class="form-text">
+                    Sind beide Felder ausgefüllt, laden alle öffentlichen Seiten
+                    <code>&lt;script defer src="…" data-site="…"&gt;</code>. Nicht in der Vorschau und nicht in der Verwaltung.
+                    Leer lassen: keine Statistik.
+                </div>
+            </div>
             <div class="col-12"><hr class="my-1" /></div>
             <div class="col-12">
                 <label asp-for="ExtraCss" class="form-label fw-semibold">Zusätzliches CSS für die ganze Website</label>

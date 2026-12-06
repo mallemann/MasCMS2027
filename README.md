@@ -50,10 +50,12 @@ Tests: Test-Explorer → «Alle ausführen», oder `dotnet test` im Solution-Ord
   - **Indexieren** (neue Websites starten gesperrt): an = `index, follow`, `/robots.txt` mit Sitemap-Zeile, `/sitemap.xml`; aus = `noindex`, `robots.txt` sperrt alles, keine Sitemap.
   - **canonical** auf jeder öffentlichen Seite.
   - **Weiterleitungen alter Adressen** (301), eine Zeile je Eintrag «/alt /neu»; Adressen mit `/` am Ende leiten von selbst auf die Fassung ohne `/` um.
+- **Besucherstatistik** (Admin → Einstellungen, je Website): Adresse eines Tracker-Skripts (nur `https://`) und Website-Kennung (Buchstaben, Ziffern, `-`). Sind beide gesetzt, laden die öffentlichen Seiten `<script defer src="…" data-site="…">`, nicht aber Vorschau und Verwaltung. Leer = keine Statistik (Standard).
 - **Benutzer und Rollen** wie in MyCMS2026 (`users.json`, `roles.json`, BCrypt, Sperre nach 5 Fehlversuchen für 15 Minuten, Rate-Limit auf Login und Setup).
 
 Die öffentliche Website braucht kein JavaScript: Menü, Tabs und Akkordeon funktionieren mit HTML und CSS.
 Nur Seiten mit Galerie oder Slider laden das kleine `blocks.js`; ohne Skript öffnen Galeriebilder als Datei und der Slider lässt sich wischen und scrollen.
+Dazu kommt nur, falls eingestellt, das Skript der Besucherstatistik.
 
 ## Daten
 

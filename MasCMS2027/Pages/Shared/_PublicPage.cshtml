@@ -3,6 +3,7 @@
     Gerüst der öffentlichen Website: Kopfzeile (Name + Blöcke + Anmeldung), Inhalt, Fusszeile.
     Kein JavaScript: Menü, Tabs und Akkordeon funktionieren mit HTML und CSS.
     Ausnahme: Galerie und Slider laden blocks.js (nur auf Seiten, die sie enthalten).
+    Besucherstatistik: Tracker-Skript nur, wenn in den Einstellungen Adresse und Kennung gesetzt sind.
 *@
 @{
     var site = Model.Site;
@@ -31,6 +32,10 @@
     @if (Model.NeedsScript)
     {
         <script src="~/_content/MasCMS.PageBuilder/blocks.js" asp-append-version="true" defer></script>
+    }
+    @if (!Model.IsPreview && SiteUrls.HasTracker(site))
+    {
+        <script defer src="@site.TrackerScriptUrl" data-site="@site.TrackerSiteId"></script>
     }
 </head>
 <body>

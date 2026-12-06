@@ -25,6 +25,8 @@ public class EinstellungenModel : AdminPageModel
     [BindProperty] public string ExtraCss { get; set; } = "";
     [BindProperty] public string PrimaryUrl { get; set; } = "";
     [BindProperty] public string RedirectsText { get; set; } = "";
+    [BindProperty] public string TrackerScriptUrl { get; set; } = "";
+    [BindProperty] public string TrackerSiteId { get; set; } = "";
 
     /// <summary>Adresse, unter der die Verwaltung gerade aufgerufen wird (Hinweis zur Hauptadresse).</summary>
     public string CurrentOrigin => Request.Scheme + "://" + Request.Host.Value;
@@ -44,6 +46,8 @@ public class EinstellungenModel : AdminPageModel
         ExtraCss = s.ExtraCss;
         PrimaryUrl = s.PrimaryUrl;
         RedirectsText = SiteUrls.FormatRedirects(s.Redirects);
+        TrackerScriptUrl = s.TrackerScriptUrl;
+        TrackerSiteId = s.TrackerSiteId;
         Pages = await _pages.GetAllAsync();
     }
 
@@ -62,6 +66,8 @@ public class EinstellungenModel : AdminPageModel
         {
             s.PrimaryUrl = PrimaryUrl ?? "";
             s.Redirects = SiteUrls.ParseRedirects(RedirectsText);
+            s.TrackerScriptUrl = TrackerScriptUrl ?? "";
+            s.TrackerSiteId = TrackerSiteId ?? "";
             await _site.SaveAsync(s);
         }
         catch (CmsValidationException ex) { Error = ex.Message; return Page(); }

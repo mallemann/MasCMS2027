@@ -73,6 +73,13 @@ public class SiteConfig
 
     public int MaxUploadMb { get; set; } = 5;
 
+    /// <summary>
+    /// Besucherstatistik: Adresse des Tracker-Skripts (https) und Kennung der Website beim Statistikdienst.
+    /// Nur wenn beide gesetzt sind, binden öffentliche Seiten das Skript ein (nicht in der Vorschau).
+    /// </summary>
+    public string TrackerScriptUrl { get; set; } = "";
+    public string TrackerSiteId { get; set; } = "";
+
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 }
 

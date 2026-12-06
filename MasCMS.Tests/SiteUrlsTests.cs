@@ -35,6 +35,47 @@ public class SiteUrlsTests
     public void Hauptadresse_ungueltig(string input) =>
         Assert.Throws<CmsValidationException>(() => SiteUrls.NormalizePrimaryUrl(input));
 
+    // ── Besucherstatistik ────────────────────────────────────────────────────
+
+    [Theory]
+    [InlineData("", "")]
+    [InlineData("  https://statistik.beispiel.ch/tracker.js ", "https://statistik.beispiel.ch/tracker.js")]
+    [InlineData("https://beispiel.ch/a/script.js?v=2", "https://beispiel.ch/a/script.js?v=2")]
+    public void Tracker_Adresse_wird_normalisiert(string input, string expected) =>
+        Assert.Equal(expected, SiteUrls.NormalizeTrackerScriptUrl(input));
+
+    [Theory]
+    [InlineData("http://beispiel.ch/tracker.js")]
+    [InlineData("//beispiel.ch/tracker.js")]
+    [InlineData("javascript:alert(1)")]
+    [InlineData("https://beispiel.ch/t.js\" onload=\"alert(1)")]
+    [InlineData("https://user:pw@beispiel.ch/t.js")]
+    [InlineData("https://beispiel.ch/t.js#x")]
+    public void Tracker_Adresse_ungueltig(string input) =>
+        Assert.Throws<CmsValidationException>(() => SiteUrls.NormalizeTrackerScriptUrl(input));
+
+    [Theory]
+    [InlineData(" AB12CD34 ", "AB12CD34")]
+    [InlineData("94db1cb1-74f4-4a40-ad6c-962362670409", "94db1cb1-74f4-4a40-ad6c-962362670409")]
+    public void Tracker_Kennung_gueltig(string input, string expected) =>
+        Assert.Equal(expected, SiteUrls.NormalizeTrackerSiteId(input));
+
+    [Theory]
+    [InlineData("AB12\"><script>")]
+    [InlineData("AB 12")]
+    [InlineData("ÄB12")]
+    public void Tracker_Kennung_ungueltig(string input) =>
+        Assert.Throws<CmsValidationException>(() => SiteUrls.NormalizeTrackerSiteId(input));
+
+    [Fact]
+    public void Tracker_nur_mit_Adresse_und_Kennung()
+    {
+        Assert.False(SiteUrls.HasTracker(new SiteConfig()));
+        Assert.False(SiteUrls.HasTracker(new SiteConfig { TrackerScriptUrl = "https://beispiel.ch/t.js" }));
+        Assert.False(SiteUrls.HasTracker(new SiteConfig { TrackerSiteId = "AB12CD34" }));
+        Assert.True(SiteUrls.HasTracker(new SiteConfig { TrackerScriptUrl = "https://beispiel.ch/t.js", TrackerSiteId = "AB12CD34" }));
+    }
+
     [Fact]
     public void BaseUrl_mit_und_ohne_Hauptadresse()
     {

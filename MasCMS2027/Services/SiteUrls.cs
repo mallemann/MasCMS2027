@@ -38,6 +38,35 @@ public static class SiteUrls
         return uri.GetLeftPart(UriPartial.Authority).ToLowerInvariant() + uri.AbsolutePath.TrimEnd('/');
     }
 
+    // ── Besucherstatistik ────────────────────────────────────────────────────
+
+    /// <summary>"" oder die https-Adresse des Tracker-Skripts (ohne #). Wirft bei ungültiger Eingabe.</summary>
+    public static string NormalizeTrackerScriptUrl(string? input)
+    {
+        var s = (input ?? "").Trim();
+        if (s.Length == 0) return "";
+        if (s.Length > 300 ||
+            !Uri.TryCreate(s, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps ||
+            string.IsNullOrEmpty(uri.Host) || !string.IsNullOrEmpty(uri.UserInfo) || uri.Fragment.Length > 0 ||
+            s.Any(c => char.IsWhiteSpace(c) || c is '"' or '\'' or '<' or '>'))
+            throw new CmsValidationException("Die Tracker-Adresse muss mit https:// beginnen, z.B. https://statistik.beispiel.ch/tracker.js");
+        return uri.AbsoluteUri;
+    }
+
+    /// <summary>"" oder die Kennung der Website beim Statistikdienst: Buchstaben, Ziffern und -, höchstens 64 Zeichen.</summary>
+    public static string NormalizeTrackerSiteId(string? input)
+    {
+        var s = (input ?? "").Trim();
+        if (s.Length == 0) return "";
+        if (s.Length > 64 || !s.All(c => char.IsAsciiLetterOrDigit(c) || c == '-'))
+            throw new CmsValidationException("Die Website-Kennung darf nur Buchstaben, Ziffern und - enthalten (höchstens 64 Zeichen).");
+        return s;
+    }
+
+    /// <summary>Tracker einbinden? Nur wenn Adresse und Kennung gesetzt sind.</summary>
+    public static bool HasTracker(SiteConfig site) =>
+        site.TrackerScriptUrl.Length > 0 && site.TrackerSiteId.Length > 0;
+
     /// <summary>Basisadresse für absolute Links (ohne / am Ende): die Hauptadresse, sonst Adresse der Anfrage mit Unterpfad.</summary>
     public static string BaseUrl(SiteConfig site, string scheme, string host, string pathBase) =>
         site.PrimaryUrl.Length > 0 ? site.PrimaryUrl : scheme + "://" + host + pathBase.TrimEnd('/');

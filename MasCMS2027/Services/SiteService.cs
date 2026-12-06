@@ -41,6 +41,8 @@ public class SiteService
         config.ExtraCss = Limit(config.ExtraCss ?? "", 100_000);
         config.MaxUploadMb = Math.Clamp(config.MaxUploadMb, 1, 50);
         config.PrimaryUrl = SiteUrls.NormalizePrimaryUrl(config.PrimaryUrl);
+        config.TrackerScriptUrl = SiteUrls.NormalizeTrackerScriptUrl(config.TrackerScriptUrl);
+        config.TrackerSiteId = SiteUrls.NormalizeTrackerSiteId(config.TrackerSiteId);
         // Über den Text-Weg prüfen, damit auch direkt gesetzte Listen dieselben Regeln durchlaufen.
         config.Redirects = SiteUrls.ParseRedirects(SiteUrls.FormatRedirects(config.Redirects ?? new()));
         config.UpdatedAt = DateTime.UtcNow;
