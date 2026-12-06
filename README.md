@@ -91,6 +91,12 @@ Unterpfad: Unter IIS ist nichts einzutragen, das ASP.NET Core Module übergibt d
 `PathBase` in den appsettings braucht es nur ohne IIS (Kestrel hinter einem Reverse-Proxy).
 Wartung: `_app_offline.htm` in `app_offline.htm` umbenennen.
 
+## Releases
+
+Fertige Versionen stehen als ZIP unter [GitHub Releases](https://github.com/mallemann/MasCMS2027/releases) (aktuell v1.1.0).
+Neue Version: `<Version>` in `MasCMS2027/MasCMS2027.csproj` erhöhen, committen, pushen, dann auf GitHub ein Release mit Tag `v<Version>` veröffentlichen.
+Der Workflow `.github/workflows/release.yml` baut das ZIP aus genau diesem Tag, bricht ab, wenn Tag und `<Version>` nicht übereinstimmen, und hängt ZIP und SHA256-Prüfsumme an.
+
 ## Weitere Doku
 
 - `docs\architektur.md` – Aufbau, Request-Lauf, Sicherheit

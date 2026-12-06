@@ -116,7 +116,8 @@ Der Editor schickt JSON per `fetch` an Razor-Page-Handler, das Antiforgery-Token
 - Antiforgery für alle POSTs (Formulare und Editor), Abmelden nur per POST.
 - Uploads: Typ am Inhalt erkannt, kein SVG, Dateiname vom System vergeben.
 - Theme-Werte gegen feste Grammatik geprüft; freies CSS wird als `text/css` ausgeliefert, nicht in HTML eingebettet.
-- Öffentliche Seiten ohne JavaScript; Seiten mit Rolle mit `Cache-Control: private, no-store`.
+- Öffentliche Seiten ohne JavaScript (ausser `blocks.js` für Galerie/Slider); Seiten mit Rolle mit `Cache-Control: private, no-store`.
+- Besucherstatistik (seit v1.1.0): ein externes Tracker-Skript nur, wenn in den Einstellungen Adresse (`https://`) und Kennung (`[A-Za-z0-9-]`, max. 64) gesetzt sind; beide Werte werden beim Speichern geprüft (`SiteUrls.NormalizeTracker…`). Nie in Vorschau und Verwaltung.
 
 ## Bewusst nicht gebaut
 
