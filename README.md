@@ -1,3 +1,5 @@
+🇩🇪 **Deutsch** | 🇬🇧 [English](README.en.md)
+
 # MasCMS 2027
 
 Schlankes Content-Management-System mit **Pagebuilder auf Basis von Blöcken**, in ASP.NET Core 10 (Razor Pages).
