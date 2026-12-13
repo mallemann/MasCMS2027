@@ -132,7 +132,7 @@ public sealed partial class BlockTree
             FieldKind.Number => Number(raw, field, AsString(fallback)),
             FieldKind.Select => Select(raw, field, AsString(fallback)),
             FieldKind.Color => Color(raw),
-            FieldKind.Media => PrefixedId(raw, "m_"),
+            FieldKind.Media or FieldKind.Video => PrefixedId(raw, "m_"),
             FieldKind.Menu => PrefixedId(raw, "n_"),
             FieldKind.Strings => Strings(raw),
             FieldKind.Table => Table(raw),

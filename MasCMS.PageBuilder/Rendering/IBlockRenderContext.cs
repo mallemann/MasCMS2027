@@ -23,7 +23,11 @@ public interface IBlockRenderContext
     AccountState Account { get; }
 }
 
-public sealed record MediaRef(string Url, int Width, int Height, string Name);
+public sealed record MediaRef(string Url, int Width, int Height, string Name, string Mime = "")
+{
+    public bool IsImage => Mime.Length == 0 || Mime.StartsWith("image/", StringComparison.Ordinal);
+    public bool IsVideo => Mime.StartsWith("video/", StringComparison.Ordinal);
+}
 
 public sealed record MenuRef(string Name, IReadOnlyList<MenuLink> Items);
 

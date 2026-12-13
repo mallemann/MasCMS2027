@@ -17,9 +17,12 @@ public class MedienIndexModel : AdminPageModel
     private readonly LayoutService _layout;
     private readonly SiteService _site;
     private readonly BlockRegistry _registry;
+    private readonly MenuService _menus;
 
-    public MedienIndexModel(MediaService media, PageService pages, LayoutService layout, SiteService site, BlockRegistry registry)
+    public MedienIndexModel(MediaService media, PageService pages, LayoutService layout, SiteService site, BlockRegistry registry,
+        MenuService menus)
     {
+        _menus = menus;
         _media = media;
         _pages = pages;
         _layout = layout;
@@ -45,18 +48,27 @@ public class MedienIndexModel : AdminPageModel
 
     private async Task FillUsageAsync()
     {
+        var media = await _media.GetAllAsync();
+        void Mark(string id, string where)
+        {
+            if (!Usage.TryGetValue(id, out var list)) Usage[id] = list = new();
+            if (!list.Contains(where)) list.Add(where);
+        }
+        // Als Blockfeld (Bild, Galerie, Video) oder als Link auf /media/{datei} (z.B. PDF im Text).
         void Add(IEnumerable<Block> blocks, string where)
         {
-            foreach (var id in BlockWalker.ReferencedIds(blocks, _registry, FieldKind.Media).Distinct())
-            {
-                if (!Usage.TryGetValue(id, out var list)) Usage[id] = list = new();
-                list.Add(where);
-            }
+            var list = blocks.ToList();
+            foreach (var id in BlockWalker.ReferencedIds(list, _registry, FieldKind.Media)) Mark(id, where);
+            if (list.Count == 0) return;
+            var text = System.Text.Json.JsonSerializer.Serialize(list, JsonFile.Options);
+            foreach (var m in media.Where(m => text.Contains("/media/" + m.File, StringComparison.OrdinalIgnoreCase))) Mark(m.Id, where);
         }
         foreach (var p in await _pages.GetAllAsync()) Add(p.Blocks, p.Title);
         var doc = await _layout.GetAsync();
         Add(doc.Header, "Kopfzeile");
         Add(doc.Footer, "Fusszeile");
+        var menus = await _menus.GetAllAsync();
+        foreach (var m in media.Where(m => MediaUsage.LinkedFromMenus(menus, m))) Mark(m.Id, "Menü");
     }
 
     public async Task<IActionResult> OnPostUploadAsync()
@@ -71,7 +83,7 @@ public class MedienIndexModel : AdminPageModel
             catch (CmsValidationException ex) { errors.Add(ex.Message); }
         }
         if (errors.Count > 0) FlashError = string.Join(" ", errors);
-        if (ok > 0) Flash = ok == 1 ? "1 Bild hochgeladen." : $"{ok} Bilder hochgeladen.";
+        if (ok > 0) Flash = ok == 1 ? "1 Datei hochgeladen." : $"{ok} Dateien hochgeladen.";
         return RedirectToPage();
     }
 
@@ -84,7 +96,7 @@ public class MedienIndexModel : AdminPageModel
     public async Task<IActionResult> OnPostDeleteAsync(string id)
     {
         var item = await _media.GetAsync(id);
-        if (item == null) return Failed("Bild nicht gefunden.");
+        if (item == null) return Failed("Datei nicht gefunden.");
         await FillUsageAsync();
         if (Usage.TryGetValue(id, out var used) && used.Count > 0)
             return Failed($"«{item.Name}» wird noch verwendet ({string.Join(", ", used)}). Entfernen Sie es zuerst dort.");

@@ -218,11 +218,12 @@ app.MapGet("/Admin/editor-canvas.css", async (HttpContext ctx, SiteService siteS
     return Results.Text(css, "text/css; charset=utf-8");
 }).RequireAuthorization("CmsAdmin");
 
-// ── /media/{file}: Bilder aus dem Datenordner ───────────────────────────────
-// Öffentlich, wenn das Bild auf einer öffentlichen Seite oder in Kopf-/Fusszeile vorkommt.
-// Sonst nur für Benutzer, die mindestens eine Seite mit dem Bild sehen dürfen (oder Administratoren).
+// ── /media/{file}: Bilder, PDF und Videos aus dem Datenordner ───────────────
+// Öffentlich, wenn das Medium auf einer öffentlichen Seite, in Kopf-/Fusszeile oder in einem Menü vorkommt
+// (als Blockfeld oder als Link auf /media/{datei}). Sonst nur für Benutzer, die mindestens eine Seite
+// damit sehen dürfen (oder Administratoren).
 app.MapMethods("/media/{file}", GetHead, async (string file, HttpContext ctx, MediaService media, PageService pages,
-    LayoutService layout, BlockRegistry registry) =>
+    LayoutService layout, MenuService menus, BlockRegistry registry) =>
 {
     if (!MediaService.FileNamePattern().IsMatch(file)) return Results.NotFound();
     var item = await media.GetByFileAsync(file);
@@ -230,14 +231,14 @@ app.MapMethods("/media/{file}", GetHead, async (string file, HttpContext ctx, Me
     var path = media.PhysicalPath(item);
     if (!File.Exists(path)) return Results.NotFound();
 
-    bool Uses(IEnumerable<Block> blocks) =>
-        BlockWalker.ReferencedIds(blocks, registry, FieldKind.Media).Contains(item.Id);
+    bool Uses(IEnumerable<Block> blocks) => MediaUsage.Uses(blocks, item, registry);
 
     var user = ctx.User;
     var doc = await layout.GetAsync();
     var allPages = await pages.GetAllAsync();
     var isPublic = Uses(doc.Header) || Uses(doc.Footer) ||
-                   allPages.Any(p => p.IsPublished && p.VisibilityRole == CmsRoles.Public && Uses(p.Blocks));
+                   allPages.Any(p => p.IsPublished && p.VisibilityRole == CmsRoles.Public && Uses(p.Blocks)) ||
+                   MediaUsage.LinkedFromMenus(await menus.GetAllAsync(), item);
     if (!isPublic)
     {
         var allowed = PageAccess.CanManage(user) || allPages.Any(p => PageAccess.IsVisible(p, user) && Uses(p.Blocks));
@@ -248,7 +249,8 @@ app.MapMethods("/media/{file}", GetHead, async (string file, HttpContext ctx, Me
     {
         ctx.Response.Headers.CacheControl = "public, max-age=604800";
     }
-    return Results.File(path, item.Mime, enableRangeProcessing: false);
+    // Videos brauchen Range-Anfragen (Spulen, Safari/iOS spielt sonst nicht ab).
+    return Results.File(path, item.Mime, enableRangeProcessing: item.Kind == "video");
 });
 
 app.MapRazorPages();

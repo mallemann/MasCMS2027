@@ -6,8 +6,8 @@ using MasCMS2027.Models;
 namespace MasCMS2027.Services;
 
 /// <summary>
-/// Medien: Bilder unter uploads/{id}.{ext}, Liste in media.json.
-/// Typ wird am Inhalt erkannt (JPEG, PNG, GIF, WebP), nicht an Endung oder Browserangabe.
+/// Medien: Bilder, PDF und MP4 unter uploads/{id}.{ext}, Liste in media.json.
+/// Typ wird am Inhalt erkannt (JPEG, PNG, GIF, WebP, PDF, MP4), nicht an Endung oder Browserangabe.
 /// </summary>
 public partial class MediaService
 {
@@ -58,8 +58,8 @@ public partial class MediaService
 
     public async Task<MediaItem> StoreAsync(byte[] bytes, string originalName)
     {
-        var info = ImageInfo.Detect(bytes)
-                   ?? throw new CmsValidationException($"«{originalName}» ist kein JPEG-, PNG-, GIF- oder WebP-Bild.");
+        var info = ImageInfo.Detect(bytes) ?? DetectFile(bytes)
+                   ?? throw new CmsValidationException($"«{originalName}» ist kein Bild (JPEG, PNG, GIF, WebP), kein PDF und kein MP4-Video.");
 
         var id = CmsIds.New("m_");
         var item = new MediaItem
@@ -112,17 +112,38 @@ public partial class MediaService
         finally { _lock.Release(); }
     }
 
+    /// <summary>
+    /// Dateien, die keine Bilder sind, ebenfalls am Inhalt erkannt: PDF ("%PDF-" am Anfang) und
+    /// MP4 (Box "ftyp" ab Byte 4, Marke wie isom/mp41/mp42/avc1). Ohne Abmessungen.
+    /// </summary>
+    public static ImageInfo? DetectFile(ReadOnlySpan<byte> data)
+    {
+        if (data.Length >= 8 && data[..5].SequenceEqual("%PDF-"u8))
+            return new ImageInfo("application/pdf", "pdf", 0, 0);
+        if (data.Length >= 12 && data[4..8].SequenceEqual("ftyp"u8))
+        {
+            var brand = System.Text.Encoding.ASCII.GetString(data[8..12]);
+            if (Mp4Brands.Contains(brand)) return new ImageInfo("video/mp4", "mp4", 0, 0);
+        }
+        return null;
+    }
+
+    private static readonly HashSet<string> Mp4Brands = new(StringComparer.Ordinal)
+    {
+        "isom", "iso2", "iso4", "iso5", "iso6", "mp41", "mp42", "avc1", "dash", "MSNV", "M4V ", "M4VP", "f4v "
+    };
+
     private static string CleanName(string name)
     {
         var n = UnsafeChars().Replace(Path.GetFileName(name ?? "").Trim(), "");
         if (n.Length > 120) n = n[..120];
-        return n.Length == 0 ? "Bild" : n;
+        return n.Length == 0 ? "Datei" : n;
     }
 
     [GeneratedRegex(@"[\x00-\x1F<>""]")]
     private static partial Regex UnsafeChars();
 
     /// <summary>Erlaubte Dateinamen unter /media/.</summary>
-    [GeneratedRegex(@"^m_[a-f0-9]{8,24}\.(png|jpg|gif|webp)$")]
+    [GeneratedRegex(@"^m_[a-f0-9]{8,24}\.(png|jpg|gif|webp|pdf|mp4)$")]
     public static partial Regex FileNamePattern();
 }

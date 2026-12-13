@@ -168,5 +168,13 @@ public class MediaItem
     public int Width { get; set; }
     public int Height { get; set; }
     public long Size { get; set; }
+
+    /// <summary>"image", "video" (MP4) oder "file" (PDF).</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string Kind => Mime.StartsWith("image/", StringComparison.Ordinal) ? "image"
+        : Mime.StartsWith("video/", StringComparison.Ordinal) ? "video" : "file";
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsImage => Kind == "image";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

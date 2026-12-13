@@ -24,6 +24,9 @@ public sealed class EditorConfigBuilder
         IReadOnlyList<EditorMediaOption> media,
         IReadOnlyList<EditorMenuOption> menus)
     {
+        // Bildfelder und die Bildauswahl (Galerie, Slider) zeigen nur Bilder, Videofelder nur Videos.
+        var images = media.Where(m => m.Kind == "image").ToList();
+        var videos = media.Where(m => m.Kind == "video").ToList();
         var types = _registry.All.Select(t => new
         {
             id = t.Id,
@@ -44,7 +47,8 @@ public sealed class EditorConfigBuilder
                 min = f.Min,
                 options = f.Kind switch
                 {
-                    FieldKind.Media => media.Select(m => new { id = m.Id, name = m.Name }).ToList(),
+                    FieldKind.Media => images.Select(m => new { id = m.Id, name = m.Name }).ToList(),
+                    FieldKind.Video => videos.Select(m => new { id = m.Id, name = m.Name }).ToList(),
                     FieldKind.Menu => menus.Select(m => new { id = m.Id, name = m.Name }).ToList(),
                     _ => f.Options.Select(o => new { id = o.Value, name = o.Label }).ToList()
                 }
@@ -58,7 +62,8 @@ public sealed class EditorConfigBuilder
             revision,
             saveUrl,
             previewUrl,
-            media = media.Select(m => new { id = m.Id, name = m.Name, url = m.Url })
+            media = images.Select(m => new { id = m.Id, name = m.Name, url = m.Url }),
+            videos = videos.Select(m => new { id = m.Id, name = m.Name, url = m.Url })
         };
         return JsonSerializer.Serialize(config, Options);
     }
@@ -80,6 +85,7 @@ public sealed class EditorConfigBuilder
         FieldKind.Table => "table",
         FieldKind.Widths => "widths",
         FieldKind.Images => "images",
+        FieldKind.Video => "video",
         _ => "text"
     };
 }

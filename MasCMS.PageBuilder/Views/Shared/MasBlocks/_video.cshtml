@@ -1,0 +1,19 @@
+@model BlockView
+@{
+    var video = Model.Context.GetMedia(Model.Str("mediaId"));
+}
+@if (video is not null && video.IsVideo)
+{
+    var width = Model.Choice("width", "medium", "small", "medium", "wide");
+    var poster = Model.Context.GetMedia(Model.Str("posterId"));
+    var caption = Model.Str("caption");
+    <figure class="block block-video width-@width @Model.AlignClass(fallback: "center")">
+        <video src="@video.Url" controls preload="metadata" playsinline
+               poster="@(poster is { IsImage: true } ? poster.Url : null)" loop="@(Model.Bool("loop") ? "loop" : null)"
+               aria-label="@(caption.Length > 0 ? caption : video.Name)"></video>
+        @if (caption.Length > 0)
+        {
+            <figcaption>@caption</figcaption>
+        }
+    </figure>
+}

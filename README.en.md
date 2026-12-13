@@ -14,7 +14,7 @@ The user interface is in German.
 
 | Project | Contents |
 |---|---|
-| `MasCMS.PageBuilder` | Razor Class Library: block model, 15 block types, validation (`BlockTree`), rendering as Razor partials, editor (`editor.js`, `editor.css`), website script for gallery and slider (`blocks.js`). Knows nothing about pages or users. |
+| `MasCMS.PageBuilder` | Razor Class Library: block model, 16 block types, validation (`BlockTree`), rendering as Razor partials, editor (`editor.js`, `editor.css`), website script for gallery and slider (`blocks.js`). Knows nothing about pages or users. |
 | `MasCMS2027` | The web app: setup, login, users and roles, pages, header and footer, menus, media, themes, public website. |
 | `MasCMS.Tests` | xUnit tests (block validation, pages with revisions, menus, themes, media, visibility, demo content). |
 
@@ -37,7 +37,7 @@ Tests: Test Explorer → "Run All", or `dotnet test` in the solution folder.
 - **Rows** with 1–6 columns, widths in percent (e.g. 40 / 20 / 20 / 20). Set via presets, %-fields in the toolbar or by dragging the divider between two columns; the total always stays 100 %, every column has at least 5 %. On tablet or mobile the columns stack (configurable).
   Editing happens **directly in the block** (pencil or double-click): text with Summernote, table cells with «+»/«×» for rows and columns, lists with `Enter`, headings, captions and tabs are typed in place. Secondary settings (level, alignment, link, image …) are in a toolbar above the open block; `Esc`, «Fertig» (Done) or a click outside closes it.
   `Ctrl+Z` / `Ctrl+Y` (or the arrows at the top) undo up to 100 steps. Preview in desktop, tablet and mobile width without saving. `Ctrl+S` saves.
-- **Blocks**: heading, text (Summernote), image, gallery, slider, button, list, table, spacer, HTML, row, tabs, accordion, menu, login.
+- **Blocks**: heading, text (Summernote), image, gallery, slider, video, button, list, table, spacer, HTML, row, tabs, accordion, menu, login.
 - **Gallery**: images in a grid with 2–6 columns (tablet at most 3, mobile 2), format (fixed and cropped, or «Original»), captions, lightbox for browsing (arrows, keyboard, swipe).
 - **Slider**: images to browse through in their original format (default, nothing cropped) or in a fixed format (16:9, 21:9, 3:2, 4:3, square), with arrows, dots and captions, optional automatic advance (3–15 s, pauses on mouse/focus, disabled with "reduce motion").
   Images for gallery and slider are chosen in the block with «+ Bilder» (add images, multiple selection), order by dragging, alt text and caption per image.
@@ -45,7 +45,9 @@ Tests: Test Explorer → "Run All", or `dotnet test` in the solution folder.
 - **Revisions**: every save increases the revision, the previous one goes to `App_Data\backups\pages\{id}\`. If someone else has saved in the meantime, you get a conflict (409) instead of a silent overwrite. Earlier revisions can be restored in the editor.
 - **Header and footer** in the same editor, applied to all pages.
 - **Menus** with up to three levels, sortable by dragging. Drafts and pages the visitor is not allowed to see do not appear. On smartphones a hamburger button; at first only the top level, an arrow expands sub-pages.
-- **Media**: JPEG, PNG, GIF, WebP. Images are stored unchanged and are never scaled up beyond their original size on the website (they stay sharp); «Klein», «Mittel» and «Inhalt» (small, medium, content) are maximum widths. So for the full content width an image needs at least that many pixels (around 1200–1400 px). The type is checked by content, not by file extension. Images that only appear on protected pages can only be retrieved by authorized users.
+- **Video** (since 1.2.0): MP4 from the media library with player controls, optional poster image, caption, width «Klein»/«Mittel»/«Inhalt», loop. Seeking works (range requests).
+- **Media**: images (JPEG, PNG, GIF, WebP), since 1.2.0 also PDF and MP4. Images are stored unchanged and are never scaled up beyond their original size on the website (they stay sharp); «Klein», «Mittel» and «Inhalt» (small, medium, content) are maximum widths. So for the full content width an image needs at least that many pixels (around 1200–1400 px). The type is checked by content, not by file extension. Media that only appear on protected pages can only be retrieved by authorized users.
+  The media library shows PDFs and videos with their address (`/media/m_….pdf`); use that address as a link in a text, button or menu item. Such a link counts as usage (access and «Verwendet»).
 - **Themes** Klar, Nord, Editorial plus custom, derived themes (colors, fonts, spacing, custom CSS).
   Fonts are chosen from a list of common system fonts (with preview); «Eigene Schrift …» (custom font) allows any other font stack.
   A custom font such as Montserrat only appears for the visitor if it is installed there or loaded via `@font-face` in the custom CSS.
@@ -69,7 +71,7 @@ Everything is stored in `MasCMS2027\App_Data\` (never published, not in Git):
 App_Data\
   site.json  layout.json  menus.json  media.json  users.json  roles.json  setup-complete
   pages\p_….json          one file per page
-  uploads\m_….png         images
+  uploads\m_….png         images, PDF (.pdf) and videos (.mp4)
   themes\{id}\theme.json  custom themes
   backups\pages\{id}\{revision}.json   earlier revisions (the last 50)
   backups\layout\…        earlier headers/footers
@@ -81,7 +83,7 @@ A different location is possible via `MasCMS:DataPath` (appsettings or environme
 
 **Set up again:** empty `App_Data` (or remove `setup-complete` and `users.json`), then the initial setup appears again.
 
-Files that are not images (e.g. PDFs) belong in `MasCMS2027\wwwroot\files\` (not in Git); the media library only accepts images.
+Since 1.2.0, PDF and MP4 belong in the media library (i.e. with the content in `App_Data`). `MasCMS2027\wwwroot\files\` (not in Git) only remains for older instances that stored files there.
 
 ## Deployment (IIS)
 
@@ -97,7 +99,7 @@ Maintenance: rename `_app_offline.htm` to `app_offline.htm`.
 
 ## Releases
 
-Finished versions are available as ZIP under [GitHub Releases](https://github.com/mallemann/MasCMS2027/releases) (currently v1.1.0).
+Finished versions are available as ZIP under [GitHub Releases](https://github.com/mallemann/MasCMS2027/releases) (currently v1.2.0).
 New version: increase `<Version>` in `MasCMS2027/MasCMS2027.csproj`, commit, push, then publish a release on GitHub with tag `v<Version>`.
 The workflow `.github/workflows/release.yml` builds the ZIP from exactly this tag, aborts if tag and `<Version>` do not match, and attaches the ZIP and a SHA256 checksum.
 

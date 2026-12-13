@@ -31,7 +31,8 @@ public sealed class EditorSupport
     public async Task<string> BuildConfigAsync(IReadOnlyList<Block> blocks, int revision, string saveUrl, string previewUrl, string pathBase)
     {
         var media = (await _media.GetAllAsync())
-            .Select(m => new EditorMediaOption(m.Id, $"{m.Name} ({m.Width}×{m.Height})", pathBase + "/media/" + m.File))
+            .Select(m => new EditorMediaOption(m.Id, m.IsImage ? $"{m.Name} ({m.Width}×{m.Height})" : m.Name,
+                pathBase + "/media/" + m.File, m.Kind))
             .ToList();
         var menus = (await _menus.GetAllAsync()).Select(m => new EditorMenuOption(m.Id, m.Name)).ToList();
         return _config.Build(blocks, revision, saveUrl, previewUrl, media, menus);

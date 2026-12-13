@@ -163,6 +163,16 @@ h3.block-heading { font-size: 1.35rem; }
   .stack-mobile { grid-template-columns: 1fr; }
 }
 
+/* Video: gleiche Breiten und Ausrichtung wie das Bild */
+.block-video { margin: 1rem 0 1.2rem; }
+.block-video.width-small { max-width: 16rem; }
+.block-video.width-medium { max-width: 32rem; }
+.block-video.width-wide { max-width: 100%; }
+.block-video.align-center { margin-inline: auto; }
+.block-video.align-right { margin-left: auto; }
+.block-video video { display: block; width: 100%; height: auto; border-radius: var(--radius, 0); background: #000; }
+.block-video figcaption { margin-top: .4rem; font-size: .9rem; color: var(--color-muted, inherit); }
+
 .block-image { margin: 1rem 0 1.2rem; }
 .block-image.width-small { max-width: 16rem; }
 .block-image.width-medium { max-width: 32rem; }

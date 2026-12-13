@@ -31,7 +31,8 @@ public static class BlockWalker
             if (type is null) continue;
             foreach (var field in type.Fields)
             {
-                if (field.Kind == kind)
+                // Videos sind ebenfalls Medien (gleiche Ablage, gleiche Zugriffsregeln).
+                if (field.Kind == kind || (kind == FieldKind.Media && field.Kind == FieldKind.Video))
                 {
                     var value = BlockTree.AsString(block.Settings[field.Name]);
                     if (value.Length > 0) yield return value;

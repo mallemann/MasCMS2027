@@ -56,7 +56,7 @@ public sealed partial class BlockView
         foreach (var item in list.OfType<JsonObject>())
         {
             var media = Context.GetMedia(BlockTree.AsString(item["mediaId"]));
-            if (media is null) continue;
+            if (media is null || !media.IsImage) continue;
             result.Add(new BlockImage(media, BlockTree.AsString(item["alt"]), BlockTree.AsString(item["caption"])));
         }
         return result;

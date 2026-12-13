@@ -112,6 +112,29 @@ public sealed class SliderBlock : BlockTypeBase
     };
 }
 
+public sealed class VideoBlock : BlockTypeBase
+{
+    public override string Id => "video";
+    public override string Label => "Video";
+    public override string Description => "MP4-Video aus der Medienverwaltung, mit Bedienleiste.";
+    public override string Category => "Medien";
+    public override string Icon => "camera-video";
+    public override int Order => 36;
+    public override IReadOnlyList<FieldDef> Fields { get; } =
+    [
+        new FieldDef { Name = "mediaId", Label = "Video", Kind = FieldKind.Video },
+        new FieldDef { Name = "posterId", Label = "Vorschaubild", Kind = FieldKind.Media },
+        FieldDef.Text("caption", "Legende", 300),
+        FieldDef.Select("width", "Breite", ("small", "Klein"), ("medium", "Mittel"), ("wide", "Inhalt")),
+        FieldDef.Align(),
+        FieldDef.Check("loop", "Endlos wiederholen"),
+    ];
+    public override JsonObject CreateDefaults() => new()
+    {
+        ["mediaId"] = "", ["posterId"] = "", ["caption"] = "", ["width"] = "medium", ["align"] = "center", ["loop"] = false
+    };
+}
+
 public sealed class ButtonBlock : BlockTypeBase
 {
     public override string Id => "button";

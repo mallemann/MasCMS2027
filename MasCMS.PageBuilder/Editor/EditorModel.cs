@@ -33,8 +33,8 @@ public sealed class EditorModel
 
 public sealed record EditorVersion(int Revision, DateTime UpdatedAt);
 
-/// <summary>Auswahl für Felder der Art Media im Inspector.</summary>
-public sealed record EditorMediaOption(string Id, string Name, string Url);
+/// <summary>Auswahl für Felder der Art Media (Bilder) bzw. Video im Inspector. Kind: "image", "video" oder "file".</summary>
+public sealed record EditorMediaOption(string Id, string Name, string Url, string Kind = "image");
 
 /// <summary>Auswahl für Felder der Art Menu im Inspector.</summary>
 public sealed record EditorMenuOption(string Id, string Name);

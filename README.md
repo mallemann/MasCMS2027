@@ -12,7 +12,7 @@ Alle Inhalte liegen in JSON-Dateien, eine Datenbank gibt es nicht.
 
 | Projekt | Inhalt |
 |---|---|
-| `MasCMS.PageBuilder` | Razor Class Library: Blockmodell, 15 Blocktypen, Prüfung (`BlockTree`), Ausgabe als Razor-Partials, Editor (`editor.js`, `editor.css`), Website-Skript für Galerie und Slider (`blocks.js`). Kennt weder Seiten noch Benutzer. |
+| `MasCMS.PageBuilder` | Razor Class Library: Blockmodell, 16 Blocktypen, Prüfung (`BlockTree`), Ausgabe als Razor-Partials, Editor (`editor.js`, `editor.css`), Website-Skript für Galerie und Slider (`blocks.js`). Kennt weder Seiten noch Benutzer. |
 | `MasCMS2027` | Die Web-App: Setup, Login, Benutzer und Rollen, Seiten, Kopf- und Fusszeile, Menüs, Medien, Themes, öffentliche Website. |
 | `MasCMS.Tests` | xUnit-Tests (Blockprüfung, Seiten mit Revisionen, Menüs, Themes, Medien, Sichtbarkeit, Demo-Inhalt). |
 
@@ -35,7 +35,7 @@ Tests: Test-Explorer → «Alle ausführen», oder `dotnet test` im Solution-Ord
 - **Rows** mit 1–6 Spalten, Breiten in Prozent (z.B. 40 / 20 / 20 / 20). Einstellen über Vorlagen, %-Felder in der Leiste oder durch Ziehen des Trenners zwischen zwei Spalten; die Summe bleibt immer 100 %, jede Spalte hat mindestens 5 %. Auf Tablet bzw. Mobil stehen die Spalten untereinander (einstellbar).
   Bearbeitet wird **direkt im Block** (Stift oder Doppelklick): Text mit Summernote, Tabellenzellen mit «+»/«×» für Zeilen und Spalten, Listen mit `Enter`, Überschriften, Beschriftungen und Reiter tippen. Nebeneinstellungen (Ebene, Ausrichtung, Link, Bild …) stehen in einer Leiste über dem offenen Block; `Esc`, «Fertig» oder ein Klick daneben schliessen ihn.
   `Ctrl+Z` / `Ctrl+Y` (oder die Pfeile oben) nehmen bis zu 100 Schritte zurück. Vorschau in Desktop-, Tablet- und Mobilbreite, ohne zu speichern. `Ctrl+S` speichert.
-- **Blöcke**: Überschrift, Text (Summernote), Bild, Galerie, Slider, Button, Liste, Tabelle, Abstand, HTML, Row, Tabs, Akkordeon, Menü, Anmeldung.
+- **Blöcke**: Überschrift, Text (Summernote), Bild, Galerie, Slider, Video, Button, Liste, Tabelle, Abstand, HTML, Row, Tabs, Akkordeon, Menü, Anmeldung.
 - **Galerie**: Bilder im Raster mit 2–6 Spalten (Tablet höchstens 3, Mobil 2), Format (fest und beschnitten, oder «Original»), Legenden, Grossbild zum Blättern (Pfeile, Tastatur, Wischen).
 - **Slider**: Bilder zum Durchblättern im Originalformat (Vorgabe, nichts beschnitten) oder in einem festen Format (16:9, 21:9, 3:2, 4:3, Quadrat), mit Pfeilen, Punkten und Legenden, auf Wunsch automatischer Wechsel (3–15 s, pausiert bei Maus/Fokus, entfällt bei «Bewegung reduzieren»).
   Bilder für Galerie und Slider wählt man im Block mit «+ Bilder» (Mehrfachauswahl), Reihenfolge per Ziehen, Alternativtext und Legende je Bild.
@@ -43,7 +43,9 @@ Tests: Test-Explorer → «Alle ausführen», oder `dotnet test` im Solution-Ord
 - **Revisionen**: Jede Speicherung erhöht die Fassung, die vorige landet unter `App_Data\backups\pages\{id}\`. Hat jemand anderes zwischenzeitlich gespeichert, gibt es einen Konflikt (409) statt eines stillen Überschreibens. Frühere Fassungen lassen sich im Editor wiederherstellen.
 - **Kopf- und Fusszeile** im selben Editor, gelten für alle Seiten.
 - **Menüs** mit bis zu drei Ebenen, per Ziehen sortierbar. Entwürfe und Seiten, die der Besucher nicht sehen darf, erscheinen nicht. Auf dem Smartphone ein Knopf mit drei Strichen; zuerst nur die oberste Ebene, Unterseiten klappt ein Pfeil auf.
-- **Medien**: JPEG, PNG, GIF, WebP. Bilder werden unverändert gespeichert und auf der Website nie über ihre Originalgrösse hinaus vergrössert (bleiben scharf); «Klein», «Mittel» und «Inhalt» sind Höchstbreiten. Für die volle Inhaltsbreite braucht ein Bild also mindestens so viele Pixel (rund 1200–1400 px). Der Typ wird am Inhalt geprüft, nicht an der Endung. Bilder, die nur auf geschützten Seiten vorkommen, sind auch nur für berechtigte Benutzer abrufbar.
+- **Video** (seit 1.2.0): MP4 aus der Medienverwaltung mit Bedienleiste, optional Vorschaubild, Legende, Breite «Klein»/«Mittel»/«Inhalt», Endlos-Wiedergabe. Spulen funktioniert (Range-Anfragen).
+- **Medien**: Bilder (JPEG, PNG, GIF, WebP), seit 1.2.0 auch PDF und MP4. Bilder werden unverändert gespeichert und auf der Website nie über ihre Originalgrösse hinaus vergrössert (bleiben scharf); «Klein», «Mittel» und «Inhalt» sind Höchstbreiten. Für die volle Inhaltsbreite braucht ein Bild also mindestens so viele Pixel (rund 1200–1400 px). Der Typ wird am Inhalt geprüft, nicht an der Endung. Medien, die nur auf geschützten Seiten vorkommen, sind auch nur für berechtigte Benutzer abrufbar.
+  PDF und Videos zeigt die Medienverwaltung mit ihrer Adresse (`/media/m_….pdf`); diese Adresse setzt man als Link in einen Text, Button oder Menüeintrag. Ein solcher Link zählt als Verwendung (Zugriff und «Verwendet»).
 - **Themes** Klar, Nord, Editorial plus eigene, abgeleitete Themes (Farben, Schriften, Abstände, eigenes CSS).
   Schriften wählt man aus einer Liste gängiger Systemschriften (mit Vorschau); «Eigene Schrift …» erlaubt jeden anderen Schriftstapel.
   Eine eigene Schrift wie Montserrat erscheint beim Besucher nur, wenn sie dort installiert ist oder per `@font-face` im eigenen CSS geladen wird.
@@ -67,7 +69,7 @@ Alles liegt in `MasCMS2027\App_Data\` (wird nie publiziert, nicht im Git):
 App_Data\
   site.json  layout.json  menus.json  media.json  users.json  roles.json  setup-complete
   pages\p_….json          eine Datei je Seite
-  uploads\m_….png         Bilder
+  uploads\m_….png         Bilder, PDF (.pdf) und Videos (.mp4)
   themes\{id}\theme.json  eigene Themes
   backups\pages\{id}\{revision}.json   frühere Fassungen (die letzten 50)
   backups\layout\…        frühere Kopf-/Fusszeilen
@@ -79,7 +81,7 @@ Ein anderer Ort ist über `MasCMS:DataPath` möglich (appsettings oder Umgebungs
 
 **Neu einrichten:** `App_Data` leeren (bzw. `setup-complete` und `users.json` entfernen), dann erscheint die Ersteinrichtung wieder.
 
-Dateien, die keine Bilder sind (z.B. PDFs), gehören nach `MasCMS2027\wwwroot\files\` (nicht im Git); die Medienverwaltung nimmt nur Bilder.
+PDF und MP4 gehören seit 1.2.0 in die Medienverwaltung (also zu den Inhalten in `App_Data`). `MasCMS2027\wwwroot\files\` (nicht im Git) bleibt nur für ältere Instanzen, die Dateien dort abgelegt haben.
 
 ## Deployment (IIS)
 
@@ -95,7 +97,7 @@ Wartung: `_app_offline.htm` in `app_offline.htm` umbenennen.
 
 ## Releases
 
-Fertige Versionen stehen als ZIP unter [GitHub Releases](https://github.com/mallemann/MasCMS2027/releases) (aktuell v1.1.0).
+Fertige Versionen stehen als ZIP unter [GitHub Releases](https://github.com/mallemann/MasCMS2027/releases) (aktuell v1.2.0).
 Neue Version: `<Version>` in `MasCMS2027/MasCMS2027.csproj` erhöhen, committen, pushen, dann auf GitHub ein Release mit Tag `v<Version>` veröffentlichen.
 Der Workflow `.github/workflows/release.yml` baut das ZIP aus genau diesem Tag, bricht ab, wenn Tag und `<Version>` nicht übereinstimmen, und hängt ZIP und SHA256-Prüfsumme an.
 

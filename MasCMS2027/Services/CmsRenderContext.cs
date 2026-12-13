@@ -40,7 +40,7 @@ public sealed class CmsRenderContext : IBlockRenderContext
 
     public MediaRef? GetMedia(string mediaId)
         => _media.TryGetValue(mediaId ?? "", out var m)
-            ? new MediaRef(_pathBase + "/media/" + m.File, m.Width, m.Height, m.Name)
+            ? new MediaRef(_pathBase + "/media/" + m.File, m.Width, m.Height, m.Name, m.Mime)
             : null;
 
     public MenuRef? GetMenu(string menuId)

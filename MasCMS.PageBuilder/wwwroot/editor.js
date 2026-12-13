@@ -56,6 +56,7 @@
     table: ['rows', 'caption'],
     button: ['label'],
     image: ['caption', 'alt'],
+    video: ['caption'],
     tabs: ['labels'],
     accordion: ['titles']
   };
@@ -398,6 +399,8 @@
         return sliderBody(block, s, editing);
       case 'image':
         return imageBody(block, s, editing);
+      case 'video':
+        return videoBody(block, s, editing);
       case 'button': {
         var variant = oneOf(s.variant, ['primary', 'secondary', 'ghost'], 'primary');
         return '<div class="block block-button ' + alignClass(s.align) + '"><a class="btn btn-' + variant + '" role="button"' +
@@ -654,6 +657,23 @@
     return html;
   }
 
+  function videoBody(block, s, editing) {
+    var video = (cfg.videos || []).find(function (item) { return item.id === s.mediaId; });
+    if (!video) {
+      return placeholder('camera-video', editing ? 'Kein Video gewählt – oben in der Leiste auswählen' : 'Kein Video gewählt');
+    }
+    var poster = mediaById(s.posterId);
+    var width = oneOf(s.width, ['small', 'medium', 'wide'], 'medium');
+    var html = '<figure class="block block-video width-' + width + ' ' + alignClass(s.align || 'center') + '">' +
+      '<video src="' + esc(video.url) + '" controls preload="metadata"' + (poster ? ' poster="' + esc(poster.url) + '"' : '') + '></video>';
+    if (editing) {
+      html += '<figcaption' + ce('caption', ' data-placeholder="Legende (optional)"') + '>' + esc(s.caption || '') + '</figcaption>';
+    } else if (s.caption) {
+      html += '<figcaption>' + esc(s.caption) + '</figcaption>';
+    }
+    return html + '</figure>';
+  }
+
   function tableView(s) {
     var rows = s.rows || [];
     if (!rows.length) return placeholder('table', 'Leere Tabelle');
@@ -758,6 +778,8 @@
         return '<label class="mpb-bar-field">' + label + '<select data-field="' + name + '">' + optionList(field, value) + '</select></label>';
       case 'media':
         return '<label class="mpb-bar-field">' + label + '<select data-field="' + name + '">' + optionList(field, value, '— kein Bild —') + '</select></label>';
+      case 'video':
+        return '<label class="mpb-bar-field">' + label + '<select data-field="' + name + '">' + optionList(field, value, '— kein Video —') + '</select></label>';
       case 'menu':
         return '<label class="mpb-bar-field">' + label + '<select data-field="' + name + '">' + optionList(field, value, '— kein Menü —') + '</select></label>';
       case 'checkbox':

@@ -18,6 +18,7 @@ public static class PageBuilderServiceCollectionExtensions
         services.AddSingleton<IBlockType, ImageBlock>();
         services.AddSingleton<IBlockType, GalleryBlock>();
         services.AddSingleton<IBlockType, SliderBlock>();
+        services.AddSingleton<IBlockType, VideoBlock>();
         services.AddSingleton<IBlockType, ButtonBlock>();
         services.AddSingleton<IBlockType, ListBlock>();
         services.AddSingleton<IBlockType, TableBlock>();

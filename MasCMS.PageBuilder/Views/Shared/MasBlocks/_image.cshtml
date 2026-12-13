@@ -2,7 +2,7 @@
 @{
     var media = Model.Context.GetMedia(Model.Str("mediaId"));
 }
-@if (media is not null)
+@if (media is not null && media.IsImage)
 {
     var width = Model.Choice("width", "wide", "small", "medium", "wide");
     var alt = Model.Str("alt");

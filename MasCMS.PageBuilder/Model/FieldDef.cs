@@ -9,7 +9,10 @@ public enum FieldKind
     Widths,
 
     /// <summary>Bilderliste (Galerie, Slider): je Eintrag <c>mediaId</c>, <c>alt</c>, <c>caption</c>.</summary>
-    Images
+    Images,
+
+    /// <summary>Video aus der Medienverwaltung (MP4), gespeichert als Medien-Id wie <see cref="Media"/>.</summary>
+    Video
 }
 
 public sealed record FieldOption(string Value, string Label);
