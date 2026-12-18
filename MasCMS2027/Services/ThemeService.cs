@@ -79,6 +79,8 @@ public partial class ThemeService
         new("Tahoma", "Tahoma, Verdana, sans-serif", "Ohne Serifen"),
         new("Trebuchet MS", "Trebuchet MS, Helvetica, sans-serif", "Ohne Serifen"),
         new("Gill Sans", "Gill Sans, Gill Sans MT, Calibri, sans-serif", "Ohne Serifen"),
+        new("Bahnschrift (technisch)", "Bahnschrift, DIN Alternate, Segoe UI, sans-serif", "Ohne Serifen"),
+        new("Inter / Segoe UI", "Inter, Segoe UI, Helvetica Neue, Arial, sans-serif", "Ohne Serifen"),
         new("Georgia", "Georgia, Iowan Old Style, serif", "Mit Serifen"),
         new("Palatino", "Palatino Linotype, Palatino, Book Antiqua, Georgia, serif", "Mit Serifen"),
         new("Cambria", "Cambria, Georgia, serif", "Mit Serifen"),

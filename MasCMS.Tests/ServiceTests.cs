@@ -154,6 +154,19 @@ public class ThemeServiceTests
         Assert.Contains("klar", all);
         Assert.Contains("nord", all);
         Assert.Contains("editorial", all);
+        Assert.Contains("labor", all);
+        Assert.Contains("fabrik", all);
+
+        // Jeder Wert eines mitgelieferten Themes besteht die Prüfung (sonst stünde ein Rückfallwert im CSS),
+        // und seine Schriften stehen in der Auswahl des Editors.
+        foreach (var t in themes.GetAll())
+        {
+            Assert.DoesNotContain("#222222", t.Values.Values);
+            Assert.NotNull(ThemeService.FindFont(t.Values["font-body"]));
+            Assert.NotNull(ThemeService.FindFont(t.Values["font-heading"]));
+        }
+        Assert.Contains("--color-accent: #2d68f5;", themes.Stylesheet("labor", ""));
+        Assert.Contains("--color-accent: #24bd9f;", themes.Stylesheet("fabrik", ""));
 
         var css = themes.Stylesheet("nord", "body{}</style><script>");
         Assert.Contains("--color-bg: #0f1720;", css);

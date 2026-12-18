@@ -1,0 +1,28 @@
+{
+  "id": "fabrik",
+  "name": "Fabrik",
+  "description": "Schwarz und industriell: kräftige Überschriften, türkiser Akzent, eckige Kästen, Knöpfe in Grossbuchstaben.",
+  "variables": {
+    "color-bg": "#000000",
+    "color-surface": "#0c1110",
+    "color-text": "#ffffff",
+    "color-muted": "#a7b0ad",
+    "color-accent": "#24bd9f",
+    "color-accent-contrast": "#000000",
+    "color-border": "#22302c",
+    "color-header": "#000000",
+    "color-footer": "#000000",
+    "color-footer-text": "#c9d1cf",
+    "font-body": "Inter, Segoe UI, Helvetica Neue, Arial, sans-serif",
+    "font-heading": "Inter, Segoe UI, Helvetica Neue, Arial, sans-serif",
+    "font-size": "17px",
+    "line-height": "1.6",
+    "heading-style": "normal",
+    "content-width": "74rem",
+    "radius": "0px",
+    "space": "1rem",
+    "nav-tracking": "0em",
+    "nav-transform": "none",
+    "shadow": "none"
+  }
+}

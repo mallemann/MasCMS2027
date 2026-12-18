@@ -1,0 +1,29 @@
+/* Labor: Kopfzeile leicht durchscheinend, breite Überschriften, Text gedämpft, dunkle Knöpfe in Grossbuchstaben. */
+.site-header { background: color-mix(in srgb, var(--color-header) 94%, transparent); backdrop-filter: blur(10px); }
+.brand { font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; line-height: 1; }
+.block-heading { font-weight: 600; letter-spacing: 0.01em; line-height: 1.08; }
+.block-heading em { font-style: normal; color: var(--color-accent); }
+.block-text { color: var(--color-muted); }
+.block-text strong { color: var(--color-text); }
+.site-footer .block-text { color: inherit; }
+.nav a { font-size: 0.92rem; font-weight: 500; }
+.nav a:hover, .nav a[aria-current="page"] { color: var(--color-accent); }
+.nav-horizontal > .nav-list > li > a[aria-current="page"] { text-decoration: underline; text-underline-offset: 0.45em; }
+.btn, .account-nav .account-link {
+  border-radius: 6px; text-transform: uppercase; letter-spacing: 0.07em;
+  font-size: 0.8rem; font-weight: 700; transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+.btn { padding: 0.9rem 1.35rem; }
+.btn-primary, .account-nav .account-link { background: var(--color-text); color: var(--color-surface); border: 1px solid var(--color-text); }
+.btn-primary:hover, .account-nav .account-link:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-contrast); }
+.btn-secondary { background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); box-shadow: 0 1px 3px rgba(21, 28, 30, 0.06); }
+.btn-secondary:hover { border-color: var(--color-text); }
+.acc-item, .tab-panel { border-radius: 12px; }
+.acc-item summary { font-family: var(--font-heading); font-weight: 600; }
+.acc-item[open] { border-top: 3px solid var(--color-accent); }
+.tab-labels label { font-size: 0.82rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+.block-table th { color: var(--color-accent); font-size: 0.75rem; letter-spacing: 0.1em; }
+ul.block-list li::marker { color: var(--color-accent); }
+.block-image img, .slider-track, .gallery-item a { border-radius: 14px; }
+.site-footer { font-size: 0.92rem; }
+::selection { background: var(--color-accent); color: var(--color-accent-contrast); }

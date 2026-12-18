@@ -48,7 +48,7 @@ Tests: Test Explorer → "Run All", or `dotnet test` in the solution folder.
 - **Video** (since 1.2.0): MP4 from the media library with player controls, optional poster image, caption, width «Klein»/«Mittel»/«Inhalt», loop. Seeking works (range requests).
 - **Media**: images (JPEG, PNG, GIF, WebP), since 1.2.0 also PDF and MP4. Images are stored unchanged and are never scaled up beyond their original size on the website (they stay sharp); «Klein», «Mittel» and «Inhalt» (small, medium, content) are maximum widths. So for the full content width an image needs at least that many pixels (around 1200–1400 px). The type is checked by content, not by file extension. Media that only appear on protected pages can only be retrieved by authorized users.
   The media library shows PDFs and videos with their address (`/media/m_….pdf`); use that address as a link in a text, button or menu item. Such a link counts as usage (access and «Verwendet»).
-- **Themes** Klar, Nord, Editorial plus custom, derived themes (colors, fonts, spacing, custom CSS).
+- **Themes** Klar, Nord, Editorial, Labor and Fabrik (both since 1.3.0) plus custom, derived themes (colors, fonts, spacing, custom CSS).
   Fonts are chosen from a list of common system fonts (with preview); «Eigene Schrift …» (custom font) allows any other font stack.
   A custom font such as Montserrat only appears for the visitor if it is installed there or loaded via `@font-face` in the custom CSS.
 - **Address and search engines** (Admin → Einstellungen / Settings):
@@ -99,7 +99,7 @@ Maintenance: rename `_app_offline.htm` to `app_offline.htm`.
 
 ## Releases
 
-Finished versions are available as ZIP under [GitHub Releases](https://github.com/mallemann/MasCMS2027/releases) (currently v1.2.0).
+Finished versions are available as ZIP under [GitHub Releases](https://github.com/mallemann/MasCMS2027/releases) (currently v1.3.0).
 New version: increase `<Version>` in `MasCMS2027/MasCMS2027.csproj`, commit, push, then publish a release on GitHub with tag `v<Version>`.
 The workflow `.github/workflows/release.yml` builds the ZIP from exactly this tag, aborts if tag and `<Version>` do not match, and attaches the ZIP and a SHA256 checksum.
 

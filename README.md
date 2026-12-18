@@ -46,7 +46,7 @@ Tests: Test-Explorer → «Alle ausführen», oder `dotnet test` im Solution-Ord
 - **Video** (seit 1.2.0): MP4 aus der Medienverwaltung mit Bedienleiste, optional Vorschaubild, Legende, Breite «Klein»/«Mittel»/«Inhalt», Endlos-Wiedergabe. Spulen funktioniert (Range-Anfragen).
 - **Medien**: Bilder (JPEG, PNG, GIF, WebP), seit 1.2.0 auch PDF und MP4. Bilder werden unverändert gespeichert und auf der Website nie über ihre Originalgrösse hinaus vergrössert (bleiben scharf); «Klein», «Mittel» und «Inhalt» sind Höchstbreiten. Für die volle Inhaltsbreite braucht ein Bild also mindestens so viele Pixel (rund 1200–1400 px). Der Typ wird am Inhalt geprüft, nicht an der Endung. Medien, die nur auf geschützten Seiten vorkommen, sind auch nur für berechtigte Benutzer abrufbar.
   PDF und Videos zeigt die Medienverwaltung mit ihrer Adresse (`/media/m_….pdf`); diese Adresse setzt man als Link in einen Text, Button oder Menüeintrag. Ein solcher Link zählt als Verwendung (Zugriff und «Verwendet»).
-- **Themes** Klar, Nord, Editorial plus eigene, abgeleitete Themes (Farben, Schriften, Abstände, eigenes CSS).
+- **Themes** Klar, Nord, Editorial, Labor und Fabrik (beide seit 1.3.0) plus eigene, abgeleitete Themes (Farben, Schriften, Abstände, eigenes CSS).
   Schriften wählt man aus einer Liste gängiger Systemschriften (mit Vorschau); «Eigene Schrift …» erlaubt jeden anderen Schriftstapel.
   Eine eigene Schrift wie Montserrat erscheint beim Besucher nur, wenn sie dort installiert ist oder per `@font-face` im eigenen CSS geladen wird.
 - **Adresse und Suchmaschinen** (Admin → Einstellungen):
@@ -97,7 +97,7 @@ Wartung: `_app_offline.htm` in `app_offline.htm` umbenennen.
 
 ## Releases
 
-Fertige Versionen stehen als ZIP unter [GitHub Releases](https://github.com/mallemann/MasCMS2027/releases) (aktuell v1.2.0).
+Fertige Versionen stehen als ZIP unter [GitHub Releases](https://github.com/mallemann/MasCMS2027/releases) (aktuell v1.3.0).
 Neue Version: `<Version>` in `MasCMS2027/MasCMS2027.csproj` erhöhen, committen, pushen, dann auf GitHub ein Release mit Tag `v<Version>` veröffentlichen.
 Der Workflow `.github/workflows/release.yml` baut das ZIP aus genau diesem Tag, bricht ab, wenn Tag und `<Version>` nicht übereinstimmen, und hängt ZIP und SHA256-Prüfsumme an.
 

@@ -1,0 +1,28 @@
+{
+  "id": "labor",
+  "name": "Labor",
+  "description": "Hell und technisch: weisse Flächen, breite Überschriften, blauer Akzent, dunkle Knöpfe.",
+  "variables": {
+    "color-bg": "#fbfcfc",
+    "color-surface": "#ffffff",
+    "color-text": "#191515",
+    "color-muted": "#5e666e",
+    "color-accent": "#2d68f5",
+    "color-accent-contrast": "#ffffff",
+    "color-border": "#e3e7ea",
+    "color-header": "#ffffff",
+    "color-footer": "#151c1e",
+    "color-footer-text": "#e8ecee",
+    "font-body": "Segoe UI, Helvetica Neue, sans-serif",
+    "font-heading": "Bahnschrift, DIN Alternate, Segoe UI, sans-serif",
+    "font-size": "17px",
+    "line-height": "1.6",
+    "heading-style": "normal",
+    "content-width": "72rem",
+    "radius": "8px",
+    "space": "1rem",
+    "nav-tracking": "0em",
+    "nav-transform": "none",
+    "shadow": "soft"
+  }
+}
