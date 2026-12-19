@@ -105,6 +105,7 @@ The workflow `.github/workflows/release.yml` builds the ZIP from exactly this ta
 
 ## Further documentation (German)
 
+- `docs\MasCMS-Benutzerhandbuch.pdf` (and `.docx` for adapting it) – user manual for website administrators: pages, page editor, menus, media, themes, settings, users and roles. The screenshots show the bundled example website «Bergatelier».
 - `docs\architektur.md` – structure, request flow, security
 - `docs\eigenen-blocktyp-schreiben.md` – writing your own block type
 - `docs\eigenes-theme-anlegen.md` – creating your own theme

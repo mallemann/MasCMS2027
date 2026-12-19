@@ -103,6 +103,7 @@ Der Workflow `.github/workflows/release.yml` baut das ZIP aus genau diesem Tag, 
 
 ## Weitere Doku
 
+- `docs\MasCMS-Benutzerhandbuch.pdf` (und `.docx` zum Anpassen) – Benutzerhandbuch für Administratoren einer Website: Seiten, Seiteneditor, Menüs, Medien, Themes, Einstellungen, Benutzer und Rollen. Die Bilder zeigen die mitgelieferte Beispielwebsite «Bergatelier».
 - `docs\architektur.md` – Aufbau, Request-Lauf, Sicherheit
 - `docs\eigenen-blocktyp-schreiben.md`
 - `docs\eigenes-theme-anlegen.md`
