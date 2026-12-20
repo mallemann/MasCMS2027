@@ -72,6 +72,7 @@ builder.Services.AddMasPageBuilder();
 builder.Services.AddSingleton<UserService>();
 builder.Services.AddSingleton<RoleService>();
 builder.Services.AddSingleton<SiteService>();
+builder.Services.AddSingleton<SiteIconService>();
 builder.Services.AddSingleton<PageService>();
 builder.Services.AddSingleton<LayoutService>();
 builder.Services.AddSingleton<MenuService>();
@@ -186,6 +187,27 @@ app.MapMethods("/theme.css", GetHead, async (HttpContext ctx, SiteService siteSv
     ctx.Response.Headers.ETag = etag;
     if (ctx.Request.Headers.IfNoneMatch == etag) return Results.StatusCode(StatusCodes.Status304NotModified);
     return Results.Text(css, "text/css; charset=utf-8");
+});
+
+// ── Website-Icon (Einstellungen): Tab-Symbol und Home-Bildschirm ─────────────
+// /apple-touch-icon.png fragt Safari auch ohne Verweis im Stamm der Domain ab.
+// Ohne Icon 404 (die Seiten verweisen dann auf favicon.svg).
+foreach (var iconPath in new[] { "/site-icon.png", "/apple-touch-icon.png" })
+{
+    app.MapMethods(iconPath, GetHead, (HttpContext ctx, SiteIconService icon) =>
+    {
+        if (!icon.Exists) return Results.NotFound();
+        ctx.Response.Headers.CacheControl = "public, max-age=86400";
+        return Results.File(icon.FilePath, "image/png", lastModified: File.GetLastWriteTimeUtc(icon.FilePath), enableRangeProcessing: false);
+    });
+}
+
+app.MapMethods("/site.webmanifest", GetHead, async (HttpContext ctx, SiteService siteSvc, SiteIconService icon) =>
+{
+    if (!icon.Exists) return Results.NotFound();
+    var site = await siteSvc.GetAsync();
+    ctx.Response.Headers.CacheControl = "no-cache";
+    return Results.Text(SiteIconService.Manifest(site.Name, icon.Size, icon.Version), "application/manifest+json; charset=utf-8");
 });
 
 // ── /sitemap.xml (robots.txt siehe oben, vor den statischen Dateien) ─────────

@@ -10,7 +10,8 @@ public static partial class Slug
     public static readonly HashSet<string> Reserved = new(StringComparer.OrdinalIgnoreCase)
     {
         "admin", "account", "setup", "status", "media", "theme.css", "css", "js", "lib", "img",
-        "_content", "error", "index", "favicon.svg", "robots.txt"
+        "_content", "error", "index", "favicon.svg", "robots.txt",
+        "site-icon.png", "apple-touch-icon.png", "site.webmanifest"
     };
 
     public static string From(string text)

@@ -54,6 +54,7 @@ Tests: Test-Explorer → «Alle ausführen», oder `dotnet test` im Solution-Ord
   - **Indexieren** (neue Websites starten gesperrt): an = `index, follow`, `/robots.txt` mit Sitemap-Zeile, `/sitemap.xml`; aus = `noindex`, `robots.txt` sperrt alles, keine Sitemap.
   - **canonical** auf jeder öffentlichen Seite.
   - **Weiterleitungen alter Adressen** (301), eine Zeile je Eintrag «/alt /neu»; Adressen mit `/` am Ende leiten von selbst auf die Fassung ohne `/` um.
+- **Website-Icon** (Admin → Einstellungen, seit 1.4.0): quadratisches PNG (180 bis 2048 Pixel, empfohlen 512, höchstens 2 MB), abgelegt als `site-icon.png` im Datenordner. Ausgeliefert als `/site-icon.png` (Browser-Tab), `/apple-touch-icon.png` (Home-Bildschirm iPhone/iPad) und `/site.webmanifest` (Android); ohne Icon gilt `favicon.svg`, die drei Adressen antworten dann mit 404.
 - **Besucherstatistik** (Admin → Einstellungen, je Website): Adresse eines Tracker-Skripts (nur `https://`) und Website-Kennung (Buchstaben, Ziffern, `-`). Sind beide gesetzt, laden die öffentlichen Seiten `<script defer src="…" data-site="…">`, nicht aber Vorschau und Verwaltung. Leer = keine Statistik (Standard).
 - **Benutzer und Rollen** wie in MyCMS2026 (`users.json`, `roles.json`, BCrypt, Sperre nach 5 Fehlversuchen für 15 Minuten, Rate-Limit auf Login und Setup).
 
@@ -97,7 +98,7 @@ Wartung: `_app_offline.htm` in `app_offline.htm` umbenennen.
 
 ## Releases
 
-Fertige Versionen stehen als ZIP unter [GitHub Releases](https://github.com/mallemann/MasCMS2027/releases) (aktuell v1.3.0).
+Fertige Versionen stehen als ZIP unter [GitHub Releases](https://github.com/mallemann/MasCMS2027/releases) (aktuell v1.4.0).
 Neue Version: `<Version>` in `MasCMS2027/MasCMS2027.csproj` erhöhen, committen, pushen, dann auf GitHub ein Release mit Tag `v<Version>` veröffentlichen.
 Der Workflow `.github/workflows/release.yml` baut das ZIP aus genau diesem Tag, bricht ab, wenn Tag und `<Version>` nicht übereinstimmen, und hängt ZIP und SHA256-Prüfsumme an.
 

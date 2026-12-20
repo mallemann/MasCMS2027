@@ -9,11 +9,13 @@ public class EinstellungenModel : AdminPageModel
 {
     private readonly SiteService _site;
     private readonly PageService _pages;
+    private readonly SiteIconService _icon;
 
-    public EinstellungenModel(SiteService site, PageService pages)
+    public EinstellungenModel(SiteService site, PageService pages, SiteIconService icon)
     {
         _site = site;
         _pages = pages;
+        _icon = icon;
     }
 
     [BindProperty] public string Name { get; set; } = "";
@@ -27,6 +29,14 @@ public class EinstellungenModel : AdminPageModel
     [BindProperty] public string RedirectsText { get; set; } = "";
     [BindProperty] public string TrackerScriptUrl { get; set; } = "";
     [BindProperty] public string TrackerSiteId { get; set; } = "";
+
+    /// <summary>Neues Website-Icon (PNG, quadratisch); leer = unverändert.</summary>
+    [BindProperty] public IFormFile? IconFile { get; set; }
+    [BindProperty] public bool RemoveIcon { get; set; }
+
+    public bool HasIcon => _icon.Exists;
+    public int IconSize => _icon.Size;
+    public string IconVersion => _icon.Version;
 
     /// <summary>Adresse, unter der die Verwaltung gerade aufgerufen wird (Hinweis zur Hauptadresse).</summary>
     public string CurrentOrigin => Request.Scheme + "://" + Request.Host.Value;
@@ -68,7 +78,19 @@ public class EinstellungenModel : AdminPageModel
             s.Redirects = SiteUrls.ParseRedirects(RedirectsText);
             s.TrackerScriptUrl = TrackerScriptUrl ?? "";
             s.TrackerSiteId = TrackerSiteId ?? "";
+            byte[]? icon = null;
+            if (IconFile is { Length: > 0 })
+            {
+                if (IconFile.Length > SiteIconService.MaxBytes)
+                    throw new CmsValidationException("Das Icon ist zu gross (höchstens 2 MB).");
+                using var ms = new MemoryStream();
+                await IconFile.CopyToAsync(ms);
+                icon = ms.ToArray();
+                SiteIconService.Validate(icon); // vor dem Speichern der übrigen Einstellungen prüfen
+            }
             await _site.SaveAsync(s);
+            if (icon != null) await _icon.SaveAsync(icon);
+            else if (RemoveIcon) _icon.Delete();
         }
         catch (CmsValidationException ex) { Error = ex.Message; return Page(); }
         return Done("Einstellungen gespeichert.");

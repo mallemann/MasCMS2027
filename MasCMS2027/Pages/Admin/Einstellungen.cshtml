@@ -16,7 +16,7 @@
     <div class="alert alert-danger py-2">@Model.Error</div>
 }
 
-<form method="post" class="card adm-card adm-form">
+<form method="post" enctype="multipart/form-data" class="card adm-card adm-form">
     <div class="card-body">
         <div class="row g-3">
             <div class="col-md-6">
@@ -49,6 +49,37 @@
             <div class="col-md-6">
                 <label asp-for="MaxUploadMb" class="form-label fw-semibold">Höchstgrösse je Bild (MB)</label>
                 <input asp-for="MaxUploadMb" type="number" min="1" max="50" class="form-control" />
+            </div>
+            <div class="col-12"><hr class="my-1" /><h2 class="h6 fw-semibold mt-2 mb-0">Website-Icon</h2></div>
+            <div class="col-md-8">
+                <label asp-for="IconFile" class="form-label fw-semibold">Icon für Browser-Tab und Home-Bildschirm</label>
+                <input asp-for="IconFile" type="file" accept="image/png" class="form-control" />
+                <div class="form-text">
+                    Quadratisches PNG, empfohlen 512 × 512 Pixel (mindestens @SiteIconService.MinSize, höchstens 2 MB).
+                    Ohne durchsichtige Flächen: iPhone und iPad füllen sie schwarz. Das Motiv mit etwas Rand gestalten,
+                    Android schneidet die Ecken rund oder kreisförmig ab.
+                    Erscheint im Browser-Tab und als Symbol, wenn jemand die Website auf den Home-Bildschirm legt.
+                    Ohne eigenes Icon gilt das MasCMS-Symbol.
+                </div>
+            </div>
+            <div class="col-md-4">
+                @if (Model.HasIcon)
+                {
+                    <div class="d-flex align-items-center gap-3 mt-md-4">
+                        <img src="@Url.Content("~/site-icon.png")?v=@Model.IconVersion" alt="Aktuelles Website-Icon" width="64" height="64" class="rounded border" />
+                        <div>
+                            <div class="small text-muted">Aktuell: @Model.IconSize × @Model.IconSize Pixel</div>
+                            <div class="form-check">
+                                <input asp-for="RemoveIcon" class="form-check-input" type="checkbox" />
+                                <label asp-for="RemoveIcon" class="form-check-label">Icon entfernen</label>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="small text-muted mt-md-4 pt-md-2">Noch kein eigenes Icon.</div>
+                }
             </div>
             <div class="col-12"><hr class="my-1" /><h2 class="h6 fw-semibold mt-2 mb-0">Adresse und Suchmaschinen</h2></div>
             <div class="col-md-6">

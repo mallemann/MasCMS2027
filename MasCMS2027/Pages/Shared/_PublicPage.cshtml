@@ -1,4 +1,5 @@
 @model PublicPageModel
+@inject SiteIconService SiteIcon
 @*
     Gerüst der öffentlichen Website: Kopfzeile (Name + Blöcke + Anmeldung), Inhalt, Fusszeile.
     Kein JavaScript: Menü, Tabs und Akkordeon funktionieren mit HTML und CSS.
@@ -26,7 +27,18 @@
     {
         <link rel="canonical" href="@Model.CanonicalUrl">
     }
-    <link rel="icon" href="~/favicon.svg" type="image/svg+xml">
+    @if (SiteIcon.Exists)
+    {
+        var iconV = SiteIcon.Version;
+        <link rel="icon" href="~/site-icon.png?v=@iconV" type="image/png">
+        <link rel="apple-touch-icon" href="~/apple-touch-icon.png?v=@iconV">
+        <link rel="manifest" href="~/site.webmanifest?v=@iconV">
+        <meta name="apple-mobile-web-app-title" content="@site.Name">
+    }
+    else
+    {
+        <link rel="icon" href="~/favicon.svg" type="image/svg+xml">
+    }
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
     <link rel="stylesheet" href="~/theme.css?v=@Model.ThemeVersion">
     @if (Model.NeedsScript)
