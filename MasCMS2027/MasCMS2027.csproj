@@ -9,7 +9,7 @@
     <AspNetCoreHostingModel>InProcess</AspNetCoreHostingModel>
 
     <!-- Versionsnummer des Releases (GitHub-Tag v<Version>) -->
-    <Version>1.4.0</Version>
+    <Version>1.4.1</Version>
     <Product>MasCMS 2027</Product>
   </PropertyGroup>
 

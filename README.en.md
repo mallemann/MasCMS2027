@@ -58,6 +58,7 @@ Tests: Test Explorer → "Run All", or `dotnet test` in the solution folder.
   - **Redirects of old addresses** (301), one line per entry "/old /new"; addresses ending in `/` automatically redirect to the version without `/`.
 - **Website icon** (Admin → Einstellungen / Settings, since 1.4.0): square PNG (180 to 2048 pixels, 512 recommended, at most 2 MB), stored as `site-icon.png` in the data folder. Served as `/site-icon.png` (browser tab), `/apple-touch-icon.png` (iPhone/iPad home screen) and `/site.webmanifest` (Android); without an icon `favicon.svg` applies and the three addresses answer 404.
 - **Visitor statistics** (Admin → Einstellungen / Settings, per website): address of a tracker script (`https://` only) and site ID (letters, digits, `-`). If both are set, the public pages load `<script defer src="…" data-site="…">`, but preview and administration do not. Empty = no statistics (default).
+- **Version display** (since 1.4.1): at the bottom of the administration sidebar, e.g. «MasCMS 2027 · v1.4.1», from `<Version>` in `MasCMS2027.csproj`. Only visible after login, not on the public website.
 - **Users and roles** as in MyCMS2026 (`users.json`, `roles.json`, BCrypt, lockout for 15 minutes after 5 failed attempts, rate limit on login and setup).
 
 The public website needs no JavaScript: menu, tabs and accordion work with HTML and CSS.
@@ -100,7 +101,7 @@ Maintenance: rename `_app_offline.htm` to `app_offline.htm`.
 
 ## Releases
 
-Finished versions are available as ZIP under [GitHub Releases](https://github.com/mallemann/MasCMS2027/releases) (currently v1.4.0).
+Finished versions are available as ZIP under [GitHub Releases](https://github.com/mallemann/MasCMS2027/releases) (currently v1.4.1).
 New version: increase `<Version>` in `MasCMS2027/MasCMS2027.csproj`, commit, push, then publish a release on GitHub with tag `v<Version>`.
 The workflow `.github/workflows/release.yml` builds the ZIP from exactly this tag, aborts if tag and `<Version>` do not match, and attaches the ZIP and a SHA256 checksum.
 
