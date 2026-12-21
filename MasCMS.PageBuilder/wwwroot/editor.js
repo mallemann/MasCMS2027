@@ -61,7 +61,8 @@
     accordion: ['titles']
   };
   // Feldarten, die nicht in die schmale Leiste passen: kommen bei fremden Blocktypen in ein Formular im Block.
-  var COMPLEX = ['textarea', 'raw', 'html', 'strings', 'table', 'images'];
+  var COMPLEX = ['textarea', 'raw', 'html', 'strings', 'listitems', 'table', 'images'];
+  var MAX_LIST_LEVEL = 3;
   var MAX_IMAGES = 60;
   var MIN_WIDTH = 5;
 
@@ -410,15 +411,14 @@
         var tag = s.ordered ? 'ol' : 'ul';
         var items = (s.items || []).length ? s.items : (editing ? [''] : []);
         if (!items.length) return placeholder('list-ul', 'Leere Liste');
-        return '<' + tag + ' class="block block-list"' + (editing ? ce('items') : '') + '>' +
-          items.map(function (item) { return '<li>' + (item ? esc(item) : '<br>') + '</li>'; }).join('') + '</' + tag + '>';
+        return editing ? listEdit(items, tag) : listView(items, tag);
       }
       case 'table':
         return editing ? tableEdit(s) : tableView(s);
       case 'spacer': {
         var size = oneOf(s.size, ['sm', 'md', 'lg', 'xl'], 'md');
         return s.line
-          ? '<hr class="block block-spacer size-' + size + ' has-line">'
+          ? '<hr class="block block-spacer size-' + size + ' has-line" style="border-top-width: ' + (parseInt(s.lineWidth, 10) || 1) + 'px">'
           : '<div class="block block-spacer size-' + size + ' mpb-spacer-visible" aria-hidden="true"></div>';
       }
       case 'menu': {
@@ -657,15 +657,67 @@
     return html;
   }
 
+  // YouTube- oder Vimeo-Link lesen (gleiche Regeln wie VideoEmbed.cs; massgebend ist der Server).
+  function parseVideoUrl(input) {
+    var text = String(input || '').trim();
+    if (/<iframe/i.test(text)) {
+      var src = /<iframe[^>]*?\ssrc\s*=\s*["']([^"']+)["']/i.exec(text);
+      if (!src) return null;
+      text = src[1].replace(/&amp;/g, '&').trim();
+    }
+    if (!text) return null;
+    if (text.indexOf('//') === 0) text = 'https:' + text;
+    else if (text.indexOf('://') < 0) text = 'https://' + text;
+    var url;
+    try { url = new URL(text); } catch (e) { return null; }
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+    var host = url.hostname.toLowerCase().replace(/^(www|m|music)\./, '');
+    var parts = url.pathname.split('/').filter(Boolean);
+    if (host === 'youtu.be' || host === 'youtube.com' || host === 'youtube-nocookie.com') {
+      var id = null;
+      if (host === 'youtu.be') id = parts[0];
+      else if (parts[0] === 'watch') id = url.searchParams.get('v');
+      else if (['embed', 'live', 'v', 'shorts'].indexOf(parts[0]) >= 0) id = parts[1];
+      if (!/^[A-Za-z0-9_-]{11}$/.test(id || '')) return null;
+      return { provider: 'YouTube', id: id, portrait: host !== 'youtu.be' && parts[0] === 'shorts' };
+    }
+    if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+      var number = parts.find(function (p) { return /^[0-9]{5,12}$/.test(p); });
+      return number ? { provider: 'Vimeo', id: number, portrait: false } : null;
+    }
+    return null;
+  }
+
   function videoBody(block, s, editing) {
+    return '<div class="mpb-video-body">' + videoFigure(s, editing) + '</div>';
+  }
+
+  function videoFigure(s, editing) {
+    var embed = parseVideoUrl(s.url);
+    if (embed) return embedFigure(embed, s, editing);
+    if (s.url) {
+      return placeholder('exclamation-triangle', 'Video-Link nicht erkannt – möglich sind Links von YouTube und Vimeo');
+    }
     var video = (cfg.videos || []).find(function (item) { return item.id === s.mediaId; });
     if (!video) {
-      return placeholder('camera-video', editing ? 'Kein Video gewählt – oben in der Leiste auswählen' : 'Kein Video gewählt');
+      return placeholder('camera-video', editing ? 'Kein Video gewählt – oben in der Leiste einen Link von YouTube oder Vimeo einfügen oder ein MP4 auswählen' : 'Kein Video gewählt');
     }
     var poster = mediaById(s.posterId);
+    return videoFrame(s, editing, '',
+      '<video src="' + esc(video.url) + '" controls preload="metadata"' + (poster ? ' poster="' + esc(poster.url) + '"' : '') + '></video>');
+  }
+
+  // Im Editor steht statt des Players nur ein Standbild: der Player würde Klicks auf den Block abfangen.
+  function embedFigure(embed, s, editing) {
+    var image = embed.provider === 'YouTube'
+      ? '<img src="https://i.ytimg.com/vi/' + esc(embed.id) + '/hqdefault.jpg" alt="" referrerpolicy="no-referrer">' : '';
+    return videoFrame(s, editing, embed.portrait ? ' is-portrait' : '',
+      '<div class="mpb-embed">' + image + '<span><i class="bi bi-play-circle-fill"></i> ' + esc(embed.provider) + '-Video</span></div>');
+  }
+
+  function videoFrame(s, editing, extraClass, player) {
     var width = oneOf(s.width, ['small', 'medium', 'wide'], 'medium');
-    var html = '<figure class="block block-video width-' + width + ' ' + alignClass(s.align || 'center') + '">' +
-      '<video src="' + esc(video.url) + '" controls preload="metadata"' + (poster ? ' poster="' + esc(poster.url) + '"' : '') + '></video>';
+    var html = '<figure class="block block-video width-' + width + ' ' + alignClass(s.align || 'center') + extraClass + '">' + player;
     if (editing) {
       html += '<figcaption' + ce('caption', ' data-placeholder="Legende (optional)"') + '>' + esc(s.caption || '') + '</figcaption>';
     } else if (s.caption) {
@@ -674,10 +726,111 @@
     return html + '</figure>';
   }
 
+  // ── Liste mit Ebenen (Tabulatoren am Anfang eines Eintrags, wie ListLevels.cs) ──
+
+  function listEntries(items) {
+    var previous = -1;
+    return items.map(function (item) {
+      var tabs = /^\t*/.exec(item)[0].length;
+      previous = Math.min(tabs, MAX_LIST_LEVEL, previous + 1);
+      return { level: previous, text: item.trim() };
+    });
+  }
+
+  function listView(items, tag) {
+    var html = '';
+    var level = -1;
+    listEntries(items.filter(function (item) { return item.trim(); })).forEach(function (entry) {
+      if (entry.level > level) {
+        html += '<' + tag + (entry.level === 0 ? ' class="block block-list"' : '') + '>';
+      } else {
+        for (; level > entry.level; level--) html += '</li></' + tag + '>';
+        html += '</li>';
+      }
+      html += '<li>' + esc(entry.text);
+      level = entry.level;
+    });
+    for (; level >= 0; level--) html += '</li></' + tag + '>';
+    return html;
+  }
+
+  // Beim Bearbeiten stehen alle Einträge auf einer Ebene im HTML (data-level, Nummer in value):
+  // so bleiben Enter, Löschen und Markieren über mehrere Zeilen einfach.
+  function listEdit(items, tag) {
+    var counts = [];
+    return '<' + tag + ' class="block block-list mpb-list-edit"' + ce('items') + '>' + listEntries(items).map(function (entry) {
+      return '<li data-level="' + entry.level + '" value="' + listNumber(counts, entry.level) + '">' + (entry.text ? esc(entry.text) : '<br>') + '</li>';
+    }).join('') + '</' + tag + '>';
+  }
+
+  function listNumber(counts, level) {
+    counts.length = Math.min(counts.length, level + 1);
+    counts[level] = (counts[level] || 0) + 1;
+    return counts[level];
+  }
+
+  function listLevel(li) {
+    return parseInt(li.getAttribute('data-level'), 10) || 0;
+  }
+
+  function fixListLevels(el) {
+    var previous = -1;
+    var counts = [];
+    el.querySelectorAll('li').forEach(function (li) {
+      previous = Math.max(0, Math.min(listLevel(li), MAX_LIST_LEVEL, previous + 1));
+      li.setAttribute('data-level', previous);
+      li.setAttribute('value', listNumber(counts, previous));
+    });
+  }
+
+  function selectedListItems(el) {
+    var sel = window.getSelection();
+    if (!sel.rangeCount || !el.contains(sel.anchorNode)) return [];
+    var range = sel.getRangeAt(0);
+    return Array.prototype.filter.call(el.querySelectorAll('li'), function (li) { return range.intersectsNode(li); });
+  }
+
+  // Markierte Einträge ein- (1) oder ausrücken (-1).
+  function indentList(el, step) {
+    var items = selectedListItems(el);
+    if (!items.length) return;
+    checkpoint(null);
+    items.forEach(function (li) { li.setAttribute('data-level', Math.max(0, listLevel(li) + step)); });
+    fixListLevels(el);
+    handleInline(el);
+  }
+
+  // Tasten wie in Word: Tab und Shift+Tab, Enter im leeren und Rücktaste am Anfang eines eingerückten Eintrags rücken aus.
+  function listKey(event, el) {
+    if (event.key === 'Tab' && !event.ctrlKey && !event.altKey) {
+      event.preventDefault();
+      indentList(el, event.shiftKey ? -1 : 1);
+      return;
+    }
+    if ((event.key !== 'Enter' && event.key !== 'Backspace') || event.shiftKey) return;
+    var sel = window.getSelection();
+    var items = selectedListItems(el);
+    if (!sel.isCollapsed || items.length !== 1 || listLevel(items[0]) === 0) return;
+    if (event.key === 'Backspace') {
+      var before = document.createRange();
+      before.setStart(items[0], 0);
+      before.setEnd(sel.anchorNode, sel.anchorOffset);
+      if (before.toString()) return;
+    } else if (plain(items[0]).trim()) {
+      return;
+    }
+    event.preventDefault();
+    indentList(el, -1);
+  }
+
+  function tableBorders(s) {
+    return ' borders-' + oneOf(s.borders, ['rows', 'all', 'outer', 'outer-rows', 'header', 'none'], 'rows');
+  }
+
   function tableView(s) {
     var rows = s.rows || [];
     if (!rows.length) return placeholder('table', 'Leere Tabelle');
-    var html = '<div class="block block-table"><table>';
+    var html = '<div class="block block-table' + tableBorders(s) + '"><table>';
     if (s.caption) html += '<caption>' + esc(s.caption) + '</caption>';
     rows.forEach(function (row, r) {
       var cell = s.hasHeader && r === 0 ? 'th' : 'td';
@@ -689,7 +842,7 @@
   function tableEdit(s) {
     var rows = s.rows && s.rows.length ? s.rows : [['']];
     var cols = rows[0].length;
-    var html = '<div class="block block-table mpb-table-edit"><table>';
+    var html = '<div class="block block-table mpb-table-edit' + tableBorders(s) + '"><table>';
     html += '<caption' + ce('caption', ' data-placeholder="Beschriftung (optional)"') + '>' + esc(s.caption || '') + '</caption>';
     html += '<tr class="mpb-tctl-row"><td class="mpb-tctl"></td>';
     for (var c = 0; c < cols; c++) {
@@ -746,9 +899,10 @@
 
   // ── Leiste über dem offenen Block ─────────────────────────────────────────
 
-  function barFields(def) {
+  function barFields(def, settings) {
     var inline = inlineFields(def);
     return (def.fields || []).filter(function (f) {
+      if (f.showIf && !settings[f.showIf]) return false; // hängt an einem Häkchen
       return inline.indexOf(f.name) < 0 && COMPLEX.indexOf(f.type) < 0;
     });
   }
@@ -756,7 +910,12 @@
   function editBar(block, def) {
     var html = '<div class="mpb-edit-bar" role="toolbar" aria-label="Einstellungen ' + esc(def.label) + '">' +
       '<span class="mpb-edit-title"><i class="bi bi-' + esc(def.icon) + '"></i>' + esc(def.label) + '</span>';
-    barFields(def).forEach(function (field) { html += barControl(block, field); });
+    barFields(def, block.settings).forEach(function (field) { html += barControl(block, field); });
+    if (block.type === 'list') {
+      html += '<span class="mpb-list-tools">' +
+        '<button type="button" data-list="-1" title="Ausrücken (Shift+Tab)" aria-label="Ausrücken"><i class="bi bi-text-indent-right"></i></button>' +
+        '<button type="button" data-list="1" title="Einrücken (Tab)" aria-label="Einrücken"><i class="bi bi-text-indent-left"></i></button></span>';
+    }
     html += '<button type="button" class="mpb-done" data-action="done" title="Fertig (Esc)"><i class="bi bi-check-lg"></i> Fertig</button></div>';
     return html;
   }
@@ -780,6 +939,8 @@
         return '<label class="mpb-bar-field">' + label + '<select data-field="' + name + '">' + optionList(field, value, '— kein Bild —') + '</select></label>';
       case 'video':
         return '<label class="mpb-bar-field">' + label + '<select data-field="' + name + '">' + optionList(field, value, '— kein Video —') + '</select></label>';
+      case 'videourl':
+        return '<label class="mpb-bar-field">' + label + '<input type="text" class="is-wide" data-field="' + name + '" value="' + esc(value || '') + '" placeholder="Link von YouTube oder Vimeo"></label>';
       case 'menu':
         return '<label class="mpb-bar-field">' + label + '<select data-field="' + name + '">' + optionList(field, value, '— kein Menü —') + '</select></label>';
       case 'checkbox':
@@ -837,7 +998,7 @@
         return;
       }
       html += '<label class="mpb-inline-field"><span>' + esc(field.label) + '</span>';
-      if (field.type === 'strings') {
+      if (field.type === 'strings' || field.type === 'listitems') {
         html += '<textarea data-field="' + name + '" data-kind="strings" rows="4" placeholder="Ein Eintrag pro Zeile">' + esc((value || []).join('\n')) + '</textarea>';
       } else if (field.type === 'table') {
         html += '<textarea data-field="' + name + '" data-kind="table" rows="4" placeholder="Zellen mit | trennen, eine Zeile pro Zeile">' +
@@ -1031,8 +1192,9 @@
       case 'html': s.html = el.innerHTML; break;
       case 'items': {
         var lis = el.querySelectorAll('li');
+        fixListLevels(el);
         s.items = lis.length
-          ? Array.prototype.map.call(lis, function (li) { return plain(li); })
+          ? Array.prototype.map.call(lis, function (li) { return '\t'.repeat(listLevel(li)) + plain(li).replace(/^\s+/, ''); })
           : (el.innerText || '').split('\n');
         break;
       }
@@ -1081,6 +1243,10 @@
     // Auswahl und Häkchen verändern das Aussehen: Block neu zeichnen. Texteingaben nicht (Fokus bleibt).
     if (commit) {
       renderBlockInPlace(block.id);
+    } else if (field.type === 'videourl') {
+      // Nur das Bild unter der Leiste erneuern, das Eingabefeld bleibt stehen.
+      var body = el.closest('.mpb-block').querySelector('.mpb-video-body');
+      if (body) body.innerHTML = videoFigure(block.settings, true);
     }
   }
 
@@ -1142,6 +1308,7 @@
       return;
     }
     var el = event.target.closest ? event.target.closest('[data-edit]') : null;
+    if (el && el.getAttribute('data-edit') === 'items') { listKey(event, el); return; }
     if (!el || event.key !== 'Enter') return;
     var kind = el.getAttribute('data-edit');
     if (kind === 'text' || kind === 'label') {
@@ -1159,8 +1326,20 @@
 
   // ── Klicks in der Fläche ──────────────────────────────────────────────────
 
+  // Die Knöpfe zum Einrücken dürfen der Liste den Cursor nicht wegnehmen.
+  canvas.addEventListener('mousedown', function (event) {
+    if (event.target.closest('[data-list]')) event.preventDefault();
+  });
+
   canvas.addEventListener('click', function (event) {
     var target = event.target;
+
+    var listTool = target.closest('[data-list]');
+    if (listTool) {
+      var listEl = listTool.closest('.mpb-block').querySelector('.mpb-list-edit');
+      if (listEl) indentList(listEl, parseInt(listTool.getAttribute('data-list'), 10));
+      return;
+    }
 
     // Links in Inhalten nicht öffnen
     var link = target.closest('a[href]');

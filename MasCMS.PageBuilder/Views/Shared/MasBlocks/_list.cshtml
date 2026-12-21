@@ -1,25 +1,39 @@
+@using MasCMS.PageBuilder.Core
 @model BlockView
 @{
-    var items = Model.Strings("items");
+    var items = ListLevels.Tree(Model.Block.Settings["items"]);
+    var ordered = Model.Bool("ordered");
+
+    // Unterpunkte als verschachtelte Liste; Nummern (1, a, i) und Zeichen (•, ◦, ▪) je Ebene macht das Stylesheet.
+    void Entries(List<ListItem> list)
+    {
+        foreach (var item in list)
+        {
+            <li>
+                @item.Text
+                @if (item.Children.Count > 0)
+                {
+                    if (ordered)
+                    {
+                        <ol>@{ Entries(item.Children); }</ol>
+                    }
+                    else
+                    {
+                        <ul>@{ Entries(item.Children); }</ul>
+                    }
+                }
+            </li>
+        }
+    }
 }
 @if (items.Count > 0)
 {
-    if (Model.Bool("ordered"))
+    if (ordered)
     {
-        <ol class="block block-list">
-            @foreach (var item in items)
-            {
-                <li>@item</li>
-            }
-        </ol>
+        <ol class="block block-list">@{ Entries(items); }</ol>
     }
     else
     {
-        <ul class="block block-list">
-            @foreach (var item in items)
-            {
-                <li>@item</li>
-            }
-        </ul>
+        <ul class="block block-list">@{ Entries(items); }</ul>
     }
 }

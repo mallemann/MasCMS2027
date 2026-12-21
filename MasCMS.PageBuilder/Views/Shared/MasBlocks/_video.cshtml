@@ -1,12 +1,27 @@
+@using MasCMS.PageBuilder.Core
 @model BlockView
 @{
-    var video = Model.Context.GetMedia(Model.Str("mediaId"));
-}
-@if (video is not null && video.IsVideo)
-{
+    // Ein Video-Link (YouTube, Vimeo) hat Vorrang vor dem Video aus der Medienverwaltung.
+    var embed = VideoEmbed.Parse(Model.Str("url"));
+    var video = embed is null ? Model.Context.GetMedia(Model.Str("mediaId")) : null;
     var width = Model.Choice("width", "medium", "small", "medium", "wide");
-    var poster = Model.Context.GetMedia(Model.Str("posterId"));
     var caption = Model.Str("caption");
+}
+@if (embed is not null)
+{
+    <figure class="block block-video width-@width @Model.AlignClass(fallback: "center")@(embed.Portrait ? " is-portrait" : "")">
+        <iframe src="@embed.PlayerUrl(Model.Bool("loop"))" title="@(caption.Length > 0 ? caption : embed.Provider + "-Video")"
+                loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+                allow="encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+        @if (caption.Length > 0)
+        {
+            <figcaption>@caption</figcaption>
+        }
+    </figure>
+}
+else if (video is not null && video.IsVideo)
+{
+    var poster = Model.Context.GetMedia(Model.Str("posterId"));
     <figure class="block block-video width-@width @Model.AlignClass(fallback: "center")">
         <video src="@video.Url" controls preload="metadata" playsinline
                poster="@(poster is { IsImage: true } ? poster.Url : null)" loop="@(Model.Bool("loop") ? "loop" : null)"

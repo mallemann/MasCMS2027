@@ -171,6 +171,11 @@ h3.block-heading { font-size: 1.35rem; }
 .block-video.align-center { margin-inline: auto; }
 .block-video.align-right { margin-left: auto; }
 .block-video video { display: block; width: 100%; height: auto; border-radius: var(--radius, 0); background: #000; }
+/* Eingebettet (YouTube, Vimeo): festes Format, da der Player keine eigene Höhe hat; Shorts im Hochformat */
+.block-video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: var(--radius, 0); background: #000; }
+.block-video.is-portrait { max-width: 20rem; }
+.block-video.is-portrait.width-small { max-width: 16rem; }
+.block-video.is-portrait iframe { aspect-ratio: 9 / 16; }
 .block-video figcaption { margin-top: .4rem; font-size: .9rem; color: var(--color-muted, inherit); }
 
 .block-image { margin: 1rem 0 1.2rem; }
@@ -216,12 +221,26 @@ h3.block-heading { font-size: 1.35rem; }
 
 .block-list { margin: 0.4rem 0 1rem; padding-left: 1.2rem; }
 .block-list li + li { margin-top: 0.25rem; }
+/* Unterpunkte: 1 / a / i / 1 und • / ◦ / ▪ / • */
+.block-list ol, .block-list ul { margin: 0.25rem 0 0; padding-left: 1.4rem; }
+.block-list ol { list-style-type: lower-alpha; }
+.block-list ol ol { list-style-type: lower-roman; }
+.block-list ol ol ol { list-style-type: decimal; }
+.block-list ul { list-style-type: circle; }
+.block-list ul ul { list-style-type: square; }
+.block-list ul ul ul { list-style-type: disc; }
 
 .block-table { overflow-x: auto; margin: 1rem 0; }
 .block-table table { width: 100%; border-collapse: collapse; background: var(--color-surface); }
 .block-table caption { text-align: left; font-weight: 650; margin-bottom: 0.4rem; }
 .block-table th,
 .block-table td { border-bottom: 1px solid var(--color-border); padding: 0.7rem 0.5rem; text-align: left; }
+/* Rahmen: Vorgabe sind Zeilenlinien (borders-rows, Regel oben) */
+.block-table.borders-all th, .block-table.borders-all td { border: 1px solid var(--color-border); }
+.block-table.borders-outer th, .block-table.borders-outer td,
+.block-table.borders-header td, .block-table.borders-none th, .block-table.borders-none td { border-bottom: 0; }
+.block-table.borders-outer table, .block-table.borders-outer-rows table { border: 1px solid var(--color-border); }
+.block-table:is(.borders-all, .borders-outer, .borders-outer-rows) :is(th, td) { padding-inline: 0.8rem; }
 .block-table th { font-size: 0.85rem; letter-spacing: 0.04em; text-transform: uppercase; }
 
 .block-spacer.size-sm { height: 0.6rem; }

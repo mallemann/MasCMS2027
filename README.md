@@ -44,6 +44,10 @@ Tests: Test-Explorer → «Alle ausführen», oder `dotnet test` im Solution-Ord
 - **Kopf- und Fusszeile** im selben Editor, gelten für alle Seiten.
 - **Menüs** mit bis zu drei Ebenen, per Ziehen sortierbar. Entwürfe und Seiten, die der Besucher nicht sehen darf, erscheinen nicht. Auf dem Smartphone ein Knopf mit drei Strichen; zuerst nur die oberste Ebene, Unterseiten klappt ein Pfeil auf.
 - **Video** (seit 1.2.0): MP4 aus der Medienverwaltung mit Bedienleiste, optional Vorschaubild, Legende, Breite «Klein»/«Mittel»/«Inhalt», Endlos-Wiedergabe. Spulen funktioniert (Range-Anfragen).
+  Seit 1.5.0 auch eingebettet von **YouTube** und **Vimeo**: Link (oder Einbettungscode) ins Feld «Video-Link» einfügen, eine Startzeit im Link gilt, Shorts erscheinen im Hochformat. Ein Link hat Vorrang vor dem MP4. Eingebunden wird die datensparsame Variante (`youtube-nocookie.com`, Vimeo mit `dnt=1`), geladen erst, wenn das Video in die Nähe des sichtbaren Bereichs kommt. Der Besucher ist dabei trotzdem mit dem Anbieter verbunden; das gehört in die Datenschutzerklärung der Website.
+- **Liste**: Aufzählung oder nummeriert, seit 1.5.0 mit Unterpunkten auf bis zu vier Ebenen (1 / a / i / 1 bzw. • / ◦ / ▪ / •). Einrücken mit `Tab`, ausrücken mit `Shift+Tab` oder mit den Knöpfen in der Leiste.
+- **Tabelle**: optionale Kopfzeile und Beschriftung, Rahmen wählbar (seit 1.5.0): Zeilenlinien (Vorgabe), alle Zellen, nur aussen, aussen und Zeilen, nur unter Kopfzeile, keine.
+- **Abstand**: Leerraum in vier Höhen oder Trennlinie, Linienstärke 1–10 px (wählbar seit 1.5.0).
 - **Medien**: Bilder (JPEG, PNG, GIF, WebP), seit 1.2.0 auch PDF und MP4. Bilder werden unverändert gespeichert und auf der Website nie über ihre Originalgrösse hinaus vergrössert (bleiben scharf); «Klein», «Mittel» und «Inhalt» sind Höchstbreiten. Für die volle Inhaltsbreite braucht ein Bild also mindestens so viele Pixel (rund 1200–1400 px). Der Typ wird am Inhalt geprüft, nicht an der Endung. Medien, die nur auf geschützten Seiten vorkommen, sind auch nur für berechtigte Benutzer abrufbar.
   PDF und Videos zeigt die Medienverwaltung mit ihrer Adresse (`/media/m_….pdf`); diese Adresse setzt man als Link in einen Text, Button oder Menüeintrag. Ein solcher Link zählt als Verwendung (Zugriff und «Verwendet»).
 - **Themes** Klar, Nord, Editorial, Labor und Fabrik (beide seit 1.3.0) plus eigene, abgeleitete Themes (Farben, Schriften, Abstände, eigenes CSS).
@@ -99,7 +103,7 @@ Wartung: `_app_offline.htm` in `app_offline.htm` umbenennen.
 
 ## Releases
 
-Fertige Versionen stehen als ZIP unter [GitHub Releases](https://github.com/mallemann/MasCMS2027/releases) (aktuell v1.4.1).
+Fertige Versionen stehen als ZIP unter [GitHub Releases](https://github.com/mallemann/MasCMS2027/releases) (aktuell v1.5.0).
 Neue Version: `<Version>` in `MasCMS2027/MasCMS2027.csproj` erhöhen, committen, pushen, dann auf GitHub ein Release mit Tag `v<Version>` veröffentlichen.
 Der Workflow `.github/workflows/release.yml` baut das ZIP aus genau diesem Tag, bricht ab, wenn Tag und `<Version>` nicht übereinstimmen, und hängt ZIP und SHA256-Prüfsumme an.
 

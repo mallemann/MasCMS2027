@@ -12,7 +12,13 @@ public enum FieldKind
     Images,
 
     /// <summary>Video aus der Medienverwaltung (MP4), gespeichert als Medien-Id wie <see cref="Media"/>.</summary>
-    Video
+    Video,
+
+    /// <summary>Link auf ein Video bei YouTube oder Vimeo, geprüft und vereinheitlicht durch <see cref="Core.VideoEmbed"/>.</summary>
+    VideoUrl,
+
+    /// <summary>Texte mit Ebenen (Liste): Tabulatoren am Anfang sind die Einrückung, siehe <see cref="Core.ListLevels"/>.</summary>
+    ListItems
 }
 
 public sealed record FieldOption(string Value, string Label);
@@ -32,6 +38,9 @@ public sealed class FieldDef
 
     /// <summary>Strukturelles Feld: bestimmt die Anzahl der Slots eines Containers.</summary>
     public bool Structural { get; init; }
+
+    /// <summary>Name eines Häkchens im selben Block: der Editor zeigt das Feld nur, wenn es gesetzt ist.</summary>
+    public string? ShowIf { get; init; }
 
     public IReadOnlyList<FieldOption> Options { get; init; } = Array.Empty<FieldOption>();
 

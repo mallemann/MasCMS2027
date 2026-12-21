@@ -45,6 +45,7 @@ public sealed class EditorConfigBuilder
                 structural = f.Structural,
                 max = f.Max,
                 min = f.Min,
+                showIf = f.ShowIf,
                 options = f.Kind switch
                 {
                     FieldKind.Media => images.Select(m => new { id = m.Id, name = m.Name }).ToList(),
@@ -82,10 +83,12 @@ public sealed class EditorConfigBuilder
         FieldKind.Media => "media",
         FieldKind.Menu => "menu",
         FieldKind.Strings => "strings",
+        FieldKind.ListItems => "listitems",
         FieldKind.Table => "table",
         FieldKind.Widths => "widths",
         FieldKind.Images => "images",
         FieldKind.Video => "video",
+        FieldKind.VideoUrl => "videourl",
         _ => "text"
     };
 }

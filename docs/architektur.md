@@ -37,6 +37,8 @@ Gleiches Format wie die PHP-Version. `BlockTree.Normalize()` prüft beim Speiche
 - Row (`columns`): 1–6 Slots; `widths` passend zur Anzahl, jede Spalte mindestens 5 %, Summe genau 100 (`ColumnWidths`, dieselben Regeln in `editor.js`). Ältere Rows ohne Breiten werden gleich breit.
 - Bilderlisten (Galerie, Slider): nur Einträge mit gültiger Medien-Id, höchstens 60, Alternativtext und Legende je 300 Zeichen.
 - Videofelder (`FieldKind.Video`, Video-Block): Medien-Id wie bei Bildern; der Editor bietet in Bildfeldern nur Bilder, in Videofeldern nur MP4 an, PDF in keinem Feld (PDF wird verlinkt). Die Ausgabe prüft den Typ zusätzlich (`MediaRef.IsImage`/`IsVideo`).
+- Listen (`FieldKind.ListItems`): je Eintrag ein Text, die Ebene steht als Tabulatoren davor (`"\tUnterpunkt"`); ältere Listen ohne Einrückung gelten unverändert. `ListLevels` prüft und baut für die Ausgabe die verschachtelte Liste. Im Editor sind die Einträge beim Bearbeiten flach (`li[data-level]`).
+- Video-Links (`FieldKind.VideoUrl`, Video-Block): `VideoEmbed.Parse` erkennt Links und Einbettungscode von YouTube und Vimeo und speichert sie einheitlich. Die Player-Adresse des iframes baut `VideoEmbed` selbst aus geprüfter Id und Startzeit; fremde Adressen werden nie eingebettet. Unbekannte Links bleiben gespeichert (der Editor meldet sie), ausgegeben wird dafür nichts. `editor.js` hat dieselben Regeln (`parseVideoUrl`) und zeigt statt des Players ein Standbild.
 - Text-Block: HTML durch die Allow-List (`BlockHtmlSanitizer`, Ganss HtmlSanitizer). Der Block «HTML» bewusst nicht – er ist ein Werkzeug der Administration.
 
 Der Server ist die Quelle der Wahrheit: nach dem Speichern übernimmt der Editor die normalisierte Fassung aus der Antwort.

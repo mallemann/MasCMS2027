@@ -46,6 +46,10 @@ Tests: Test Explorer → "Run All", or `dotnet test` in the solution folder.
 - **Header and footer** in the same editor, applied to all pages.
 - **Menus** with up to three levels, sortable by dragging. Drafts and pages the visitor is not allowed to see do not appear. On smartphones a hamburger button; at first only the top level, an arrow expands sub-pages.
 - **Video** (since 1.2.0): MP4 from the media library with player controls, optional poster image, caption, width «Klein»/«Mittel»/«Inhalt», loop. Seeking works (range requests).
+  Since 1.5.0 also embedded from **YouTube** and **Vimeo**: paste the link (or embed code) into the field «Video-Link»; a start time in the link is respected, Shorts are shown in portrait format. A link takes precedence over the MP4. The privacy-friendly variant is used (`youtube-nocookie.com`, Vimeo with `dnt=1`), loaded only when the video gets close to the visible area. The visitor is still connected to the provider, which belongs in the website's privacy policy.
+- **List**: bulleted or numbered, since 1.5.0 with sub-items on up to four levels (1 / a / i / 1 or • / ◦ / ▪ / •). Indent with `Tab`, outdent with `Shift+Tab` or with the buttons in the toolbar.
+- **Table**: optional header row and caption, selectable borders (since 1.5.0): row lines (default), all cells, outside only, outside and rows, below the header only, none.
+- **Spacer**: white space in four heights or a divider line, line width 1–10 px (selectable since 1.5.0).
 - **Media**: images (JPEG, PNG, GIF, WebP), since 1.2.0 also PDF and MP4. Images are stored unchanged and are never scaled up beyond their original size on the website (they stay sharp); «Klein», «Mittel» and «Inhalt» (small, medium, content) are maximum widths. So for the full content width an image needs at least that many pixels (around 1200–1400 px). The type is checked by content, not by file extension. Media that only appear on protected pages can only be retrieved by authorized users.
   The media library shows PDFs and videos with their address (`/media/m_….pdf`); use that address as a link in a text, button or menu item. Such a link counts as usage (access and «Verwendet»).
 - **Themes** Klar, Nord, Editorial, Labor and Fabrik (both since 1.3.0) plus custom, derived themes (colors, fonts, spacing, custom CSS).
@@ -101,7 +105,7 @@ Maintenance: rename `_app_offline.htm` to `app_offline.htm`.
 
 ## Releases
 
-Finished versions are available as ZIP under [GitHub Releases](https://github.com/mallemann/MasCMS2027/releases) (currently v1.4.1).
+Finished versions are available as ZIP under [GitHub Releases](https://github.com/mallemann/MasCMS2027/releases) (currently v1.5.0).
 New version: increase `<Version>` in `MasCMS2027/MasCMS2027.csproj`, commit, push, then publish a release on GitHub with tag `v<Version>`.
 The workflow `.github/workflows/release.yml` builds the ZIP from exactly this tag, aborts if tag and `<Version>` do not match, and attaches the ZIP and a SHA256 checksum.
 

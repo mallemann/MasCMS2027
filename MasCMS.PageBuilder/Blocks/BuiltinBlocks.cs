@@ -116,14 +116,15 @@ public sealed class VideoBlock : BlockTypeBase
 {
     public override string Id => "video";
     public override string Label => "Video";
-    public override string Description => "MP4-Video aus der Medienverwaltung, mit Bedienleiste.";
+    public override string Description => "Video von YouTube oder Vimeo (Link) oder MP4 aus der Medienverwaltung.";
     public override string Category => "Medien";
     public override string Icon => "camera-video";
     public override int Order => 36;
     public override IReadOnlyList<FieldDef> Fields { get; } =
     [
-        new FieldDef { Name = "mediaId", Label = "Video", Kind = FieldKind.Video },
-        new FieldDef { Name = "posterId", Label = "Vorschaubild", Kind = FieldKind.Media },
+        new FieldDef { Name = "url", Label = "Video-Link", Kind = FieldKind.VideoUrl },
+        new FieldDef { Name = "mediaId", Label = "oder MP4", Kind = FieldKind.Video },
+        new FieldDef { Name = "posterId", Label = "Vorschaubild (MP4)", Kind = FieldKind.Media },
         FieldDef.Text("caption", "Legende", 300),
         FieldDef.Select("width", "Breite", ("small", "Klein"), ("medium", "Mittel"), ("wide", "Inhalt")),
         FieldDef.Align(),
@@ -131,7 +132,7 @@ public sealed class VideoBlock : BlockTypeBase
     ];
     public override JsonObject CreateDefaults() => new()
     {
-        ["mediaId"] = "", ["posterId"] = "", ["caption"] = "", ["width"] = "medium", ["align"] = "center", ["loop"] = false
+        ["url"] = "", ["mediaId"] = "", ["posterId"] = "", ["caption"] = "", ["width"] = "medium", ["align"] = "center", ["loop"] = false
     };
 }
 
@@ -160,13 +161,13 @@ public sealed class ListBlock : BlockTypeBase
 {
     public override string Id => "list";
     public override string Label => "Liste";
-    public override string Description => "Aufzählung oder nummerierte Liste.";
+    public override string Description => "Aufzählung oder nummerierte Liste, mit Unterpunkten.";
     public override string Icon => "list-ul";
     public override int Order => 50;
     public override IReadOnlyList<FieldDef> Fields { get; } =
     [
         FieldDef.Check("ordered", "Nummerieren"),
-        new FieldDef { Name = "items", Label = "Einträge", Kind = FieldKind.Strings },
+        new FieldDef { Name = "items", Label = "Einträge", Kind = FieldKind.ListItems },
     ];
     public override JsonObject CreateDefaults() => new()
     {
@@ -185,17 +186,22 @@ public sealed class TableBlock : BlockTypeBase
     [
         FieldDef.Text("caption", "Beschriftung", 200),
         FieldDef.Check("hasHeader", "Erste Zeile ist die Kopfzeile"),
+        FieldDef.Select("borders", "Rahmen", ("rows", "Zeilenlinien"), ("all", "Alle Zellen"), ("outer", "Nur aussen"),
+            ("outer-rows", "Aussen und Zeilen"), ("header", "Nur unter Kopfzeile"), ("none", "Keine")),
         new FieldDef { Name = "rows", Label = "Zellen", Kind = FieldKind.Table },
     ];
     public override JsonObject CreateDefaults() => new()
     {
-        ["caption"] = "", ["hasHeader"] = true,
+        ["caption"] = "", ["hasHeader"] = true, ["borders"] = "rows",
         ["rows"] = new JsonArray(new JsonArray("Spalte", "Spalte"), new JsonArray("Wert", "Wert"))
     };
 }
 
 public sealed class SpacerBlock : BlockTypeBase
 {
+    /// <summary>Wählbare Linienstärken in Pixel.</summary>
+    public static readonly string[] LineWidths = ["1", "2", "3", "4", "6", "8", "10"];
+
     public override string Id => "spacer";
     public override string Label => "Abstand";
     public override string Description => "Leerraum oder Trennlinie.";
@@ -206,8 +212,13 @@ public sealed class SpacerBlock : BlockTypeBase
     [
         FieldDef.Select("size", "Höhe", ("sm", "Klein"), ("md", "Mittel"), ("lg", "Gross"), ("xl", "Sehr gross")),
         FieldDef.Check("line", "Linie zeigen"),
+        new FieldDef
+        {
+            Name = "lineWidth", Label = "Linienstärke", Kind = FieldKind.Select, ShowIf = "line",
+            Options = LineWidths.Select(w => new FieldOption(w, w + " px")).ToList()
+        },
     ];
-    public override JsonObject CreateDefaults() => new() { ["size"] = "md", ["line"] = false };
+    public override JsonObject CreateDefaults() => new() { ["size"] = "md", ["line"] = false, ["lineWidth"] = "1" };
 }
 
 public sealed class RawHtmlBlock : BlockTypeBase

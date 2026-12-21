@@ -1,10 +1,13 @@
+@using MasCMS.PageBuilder.Blocks
 @model BlockView
 @{
     var size = Model.Choice("size", "md", "sm", "md", "lg", "xl");
+    // 1 px ist die Vorgabe im Stylesheet und braucht keine Angabe.
+    var lineWidth = Model.Choice("lineWidth", "1", SpacerBlock.LineWidths);
 }
 @if (Model.Bool("line"))
 {
-    <hr class="block block-spacer size-@size has-line">
+    <hr class="block block-spacer size-@size has-line" style="@(lineWidth == "1" ? null : $"border-top-width: {lineWidth}px")">
 }
 else
 {

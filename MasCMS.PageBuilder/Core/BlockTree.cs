@@ -126,6 +126,8 @@ public sealed partial class BlockTree
         {
             FieldKind.Text or FieldKind.Textarea => Limit(AsString(raw).Trim(), max),
             FieldKind.Url => SafeUrl.Clean(AsString(raw)),
+            // Unbekannte Adressen bleiben stehen, damit der Editor sie melden kann; ausgegeben werden sie nicht.
+            FieldKind.VideoUrl => VideoEmbed.Parse(AsString(raw))?.PageUrl ?? SafeUrl.Clean(AsString(raw)),
             FieldKind.Html => _sanitizer.Sanitize(Limit(AsString(raw), 100_000)),
             FieldKind.Raw => Limit(AsString(raw), 100_000),
             FieldKind.Checkbox => AsBool(raw),
@@ -135,6 +137,7 @@ public sealed partial class BlockTree
             FieldKind.Media or FieldKind.Video => PrefixedId(raw, "m_"),
             FieldKind.Menu => PrefixedId(raw, "n_"),
             FieldKind.Strings => Strings(raw),
+            FieldKind.ListItems => ListLevels.Normalize(raw),
             FieldKind.Table => Table(raw),
             FieldKind.Widths => new JsonArray(IntList(raw).Select(v => (JsonNode?)JsonValue.Create(v)).ToArray()),
             FieldKind.Images => Images(raw),

@@ -1,13 +1,14 @@
 @model BlockView
 @{
     var rows = Model.Table("rows");
+    var borders = Model.Choice("borders", "rows", "rows", "all", "outer", "outer-rows", "header", "none");
     var caption = Model.Str("caption");
     var hasHeader = Model.Bool("hasHeader") && rows.Count > 0;
     var body = hasHeader ? rows.Skip(1).ToList() : rows;
 }
 @if (rows.Count > 0)
 {
-    <div class="block block-table">
+    <div class="block block-table borders-@borders">
         <table>
             @if (caption.Length > 0)
             {

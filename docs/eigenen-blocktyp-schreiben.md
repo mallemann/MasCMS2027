@@ -79,11 +79,16 @@ ergänzt in `editor.js` einen Fall in `body()` und trägt direkt bearbeitbare Fe
 | `Select` | Auswahl | nur Werte aus `Options`, sonst die erste Option |
 | `Color` | Farbwähler | `#rgb` oder `#rrggbb` |
 | `Media` | Bildauswahl | Id `m_…` |
+| `Video` | Auswahl der MP4 aus den Medien | Id `m_…` |
+| `VideoUrl` | Eingabefeld | Link von YouTube oder Vimeo, einheitlich geschrieben; andere Adressen wie `Url` |
 | `Menu` | Menüauswahl | Id `n_…` |
 | `Strings` | Liste von Texten | höchstens 40 Einträge à 300 Zeichen |
+| `ListItems` | Liste von Texten mit Ebenen (Tabulatoren am Anfang) | höchstens 100 Einträge à 300 Zeichen, vier Ebenen, keine übersprungen |
 | `Table` | Zellraster | höchstens 40 × 12, rechteckig aufgefüllt |
 | `Widths` | Breiten in % (Vorlagen, Felder; bei Rows auch Ziehen) | passend zur Anzahl Slots, je ≥ 5 %, Summe 100 |
 | `Images` | Bildstreifen mit «+ Bilder», Ziehen, Alternativtext, Legende | gültige Medien-Ids, höchstens 60 |
+
+Mit `ShowIf = "feld"` zeigt der Editor ein Feld in der Leiste nur, wenn das Häkchen `feld` im selben Block gesetzt ist.
 
 Bei ungültigen Werten in `Select`- und `Number`-Feldern gilt die Vorgabe aus `CreateDefaults()`.
 Im Partial liefert `Model.Images("feld")` die Bilder mit aufgelöster Adresse, `Model.Widths("feld", n)` die Breiten.
