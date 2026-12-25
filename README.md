@@ -41,6 +41,7 @@ Tests: Test-Explorer → «Alle ausführen», oder `dotnet test` im Solution-Ord
   Bilder für Galerie und Slider wählt man im Block mit «+ Bilder» (Mehrfachauswahl), Reihenfolge per Ziehen, Alternativtext und Legende je Bild.
 - **HTML**: eigenes HTML mit CSS (gilt nur für diesen Block) und JavaScript (läuft auf der Website und in der Vorschau, nicht im Editor). Ungefiltert, nur für die Administration.
 - **Revisionen**: Jede Speicherung erhöht die Fassung, die vorige landet unter `App_Data\backups\pages\{id}\`. Hat jemand anderes zwischenzeitlich gespeichert, gibt es einen Konflikt (409) statt eines stillen Überschreibens. Frühere Fassungen lassen sich im Editor wiederherstellen.
+- **Speichern nach langer Pause**: Ist das Sicherheits-Token der offenen Editorseite ungültig, holt der Editor ein neues und speichert nochmals. Ist die Anmeldung abgelaufen, sagt er das; der Inhalt bleibt im Editor, und nach der Anmeldung in einem neuen Tab lässt er sich speichern.
 - **Kopf- und Fusszeile** im selben Editor, gelten für alle Seiten.
 - **Menüs** mit bis zu drei Ebenen, per Ziehen sortierbar. Entwürfe und Seiten, die der Besucher nicht sehen darf, erscheinen nicht. Auf dem Smartphone ein Knopf mit drei Strichen; zuerst nur die oberste Ebene, Unterseiten klappt ein Pfeil auf.
 - **Video** (seit 1.2.0): MP4 aus der Medienverwaltung mit Bedienleiste, optional Vorschaubild, Legende, Breite «Klein»/«Mittel»/«Inhalt», Endlos-Wiedergabe. Spulen funktioniert (Range-Anfragen).
@@ -103,7 +104,7 @@ Wartung: `_app_offline.htm` in `app_offline.htm` umbenennen.
 
 ## Releases
 
-Fertige Versionen stehen als ZIP unter [GitHub Releases](https://github.com/mallemann/MasCMS2027/releases) (aktuell v1.5.0).
+Fertige Versionen stehen als ZIP unter [GitHub Releases](https://github.com/mallemann/MasCMS2027/releases) (aktuell v1.5.1).
 Neue Version: `<Version>` in `MasCMS2027/MasCMS2027.csproj` erhöhen, committen, pushen, dann auf GitHub ein Release mit Tag `v<Version>` veröffentlichen.
 Der Workflow `.github/workflows/release.yml` baut das ZIP aus genau diesem Tag, bricht ab, wenn Tag und `<Version>` nicht übereinstimmen, und hängt ZIP und SHA256-Prüfsumme an.
 

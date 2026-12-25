@@ -108,6 +108,8 @@ Der Editor schickt JSON per `fetch` an Razor-Page-Handler, das Antiforgery-Token
 | `POST /Admin/Seiten/Builder?handler=Preview&id=…` `{blocks}` | `{url}` – der Entwurf liegt 30 Min. im Speicher, nur für denselben Benutzer |
 | `POST /Admin/Layout?handler=Save&area=header\|footer` | wie oben, für Kopf- oder Fusszeile |
 
+Der Editor sendet `X-Requested-With: XMLHttpRequest`. Dadurch antwortet die Cookie-Anmeldung mit 401 oder 403 statt mit einer Umleitung auf die Login-Seite. Ein 400 ohne JSON stammt von der Token-Prüfung: Der Editor lädt seine eigene Seite, übernimmt daraus das neue Token und wiederholt die Anfrage einmal. Die Fassungsnummer bleibt dabei die alte, ein Konflikt wird also weiterhin mit 409 erkannt.
+
 ## Speicher
 
 `JsonFile.WriteAsync` schreibt erst in eine temporäre Datei und ersetzt dann atomar (`File.Move(…, overwrite: true)`). `JsonFile.Read` entfernt ein UTF-8-BOM. JSON ist camelCase.

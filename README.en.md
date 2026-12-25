@@ -43,6 +43,7 @@ Tests: Test Explorer → "Run All", or `dotnet test` in the solution folder.
   Images for gallery and slider are chosen in the block with «+ Bilder» (add images, multiple selection), order by dragging, alt text and caption per image.
 - **HTML**: custom HTML with CSS (applies only to this block) and JavaScript (runs on the website and in the preview, not in the editor). Unfiltered, for administrators only.
 - **Revisions**: every save increases the revision, the previous one goes to `App_Data\backups\pages\{id}\`. If someone else has saved in the meantime, you get a conflict (409) instead of a silent overwrite. Earlier revisions can be restored in the editor.
+- **Saving after a long break**: if the security token of the open editor page is no longer valid, the editor fetches a new one and saves again. If the sign-in has expired, it says so; the content stays in the editor and can be saved after signing in from a new tab.
 - **Header and footer** in the same editor, applied to all pages.
 - **Menus** with up to three levels, sortable by dragging. Drafts and pages the visitor is not allowed to see do not appear. On smartphones a hamburger button; at first only the top level, an arrow expands sub-pages.
 - **Video** (since 1.2.0): MP4 from the media library with player controls, optional poster image, caption, width «Klein»/«Mittel»/«Inhalt», loop. Seeking works (range requests).
@@ -105,7 +106,7 @@ Maintenance: rename `_app_offline.htm` to `app_offline.htm`.
 
 ## Releases
 
-Finished versions are available as ZIP under [GitHub Releases](https://github.com/mallemann/MasCMS2027/releases) (currently v1.5.0).
+Finished versions are available as ZIP under [GitHub Releases](https://github.com/mallemann/MasCMS2027/releases) (currently v1.5.1).
 New version: increase `<Version>` in `MasCMS2027/MasCMS2027.csproj`, commit, push, then publish a release on GitHub with tag `v<Version>`.
 The workflow `.github/workflows/release.yml` builds the ZIP from exactly this tag, aborts if tag and `<Version>` do not match, and attaches the ZIP and a SHA256 checksum.
 

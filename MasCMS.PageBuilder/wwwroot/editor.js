@@ -1883,20 +1883,64 @@
 
   // ── Speichern und Vorschau ────────────────────────────────────────────────
 
-  async function postJson(url, payload) {
+  // Mit X-Requested-With antwortet die Anmeldung mit 401/403 statt mit einer Umleitung auf die
+  // Login-Seite; deren 200 sähe sonst wie ein erfolgreiches Speichern aus.
+  async function sendJson(url, payload) {
     var response = await fetch(url, {
       method: 'POST',
       credentials: 'same-origin',
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest',
         'RequestVerificationToken': csrf
       },
       body: JSON.stringify(payload)
     });
-    var data = {};
-    try { data = await response.json(); } catch (error) { data = {}; }
-    return { response: response, data: data };
+    var data = null;
+    try { data = await response.json(); } catch (error) { data = null; }
+    return { response: response, data: data || {}, isJson: !!data };
+  }
+
+  // Holt ein neues Token (samt Cookie) über die Editorseite. Der Inhalt im Editor und die
+  // Fassungsnummer bleiben unberührt, damit ein Konflikt (409) weiterhin erkannt wird.
+  async function refreshToken() {
+    var response = await fetch(window.location.href, {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    });
+    if (!response.ok) return response.status;
+    var page = new DOMParser().parseFromString(await response.text(), 'text/html');
+    var input = page.querySelector('#mpb-token input[name="__RequestVerificationToken"]');
+    if (!input) return 0;
+    csrf = input.value;
+    // Auch die Formulare der Seite (Fassung wiederherstellen, Abmelden) brauchen das neue Token.
+    document.querySelectorAll('input[name="__RequestVerificationToken"]').forEach(function (el) { el.value = csrf; });
+    return 200;
+  }
+
+  // Ein 400 ohne JSON kommt von der Token-Prüfung, z.B. wenn der Browser das Sitzungs-Cookie
+  // verloren hat, die Anmeldung aber noch gilt. Dann einmal mit neuem Token wiederholen.
+  async function postJson(url, payload) {
+    var result = await sendJson(url, payload);
+    var status = result.response.status;
+    if (status === 400 && !result.isJson) {
+      status = await refreshToken();
+      if (status === 200) {
+        result = await sendJson(url, payload);
+        status = result.response.status;
+      }
+    }
+    result.ok = result.response.ok && result.isJson;
+    result.error = result.data.error || accessError(status);
+    return result;
+  }
+
+  function accessError(status) {
+    if (status === 401) return 'Du bist nicht mehr angemeldet. Dieses Fenster offen lassen, in einem neuen Tab anmelden und hier nochmals versuchen.';
+    if (status === 403) return 'Der angemeldete Benutzer darf diese Seite nicht bearbeiten. Dieses Fenster offen lassen, in einem neuen Tab als Administrator anmelden und hier nochmals versuchen.';
+    return '';
   }
 
   async function save() {
@@ -1904,11 +1948,12 @@
     try {
       var result = await postJson(cfg.saveUrl, { revision: state.revision, blocks: state.blocks });
       if (result.response.status === 409) {
-        setStatus(result.data.error || 'Die Seite wurde zwischenzeitlich geändert. Bitte neu laden.', 'error');
+        setStatus(result.error || 'Die Seite wurde zwischenzeitlich geändert. Bitte neu laden.', 'error');
         return;
       }
-      if (!result.response.ok) {
-        setStatus(result.data.error || 'Speichern fehlgeschlagen (' + result.response.status + ').', 'error');
+      if (!result.ok) {
+        setStatus(result.error ? 'Nicht gespeichert: ' + result.error
+          : 'Speichern fehlgeschlagen (' + result.response.status + '). Änderungen sichern und die Seite neu laden.', 'error');
         return;
       }
       state.blocks = result.data.blocks || state.blocks;
@@ -1927,8 +1972,8 @@
     setStatus('Vorschau wird aufgebaut …');
     try {
       var result = await postJson(cfg.previewUrl, { blocks: state.blocks });
-      if (!result.response.ok || !result.data.url) {
-        setStatus(result.data.error || 'Vorschau fehlgeschlagen.', 'error');
+      if (!result.ok || !result.data.url) {
+        setStatus(result.error || 'Vorschau fehlgeschlagen.', 'error');
         return;
       }
       state.preview = true;
